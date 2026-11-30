@@ -2,7 +2,7 @@ package app.obtura.focus
 
 /**
  * Depth of field with the thin-lens formulas. All distances in metres from the film plane.
- * The circle of confusion is 0.03 mm, the value Leitz used for 35 mm film (1/30 mm).
+ * The circle of confusion is 0.03 mm for 35 mm film (the value Leitz used, 1/30 mm) and 0.05 mm for 6 × 6.
  */
 object DepthOfField {
     const val CIRCLE_MM = 0.03

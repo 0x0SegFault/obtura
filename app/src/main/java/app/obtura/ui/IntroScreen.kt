@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,7 +47,8 @@ private val pages = listOf(
 
 /** Short tour. The last page asks which dial the camera has; it can be changed in Settings. */
 @Composable
-fun IntroScreen(settings: Settings, onBody: (String) -> Unit, onDone: () -> Unit) {
+fun IntroScreen(settings: Settings, onBody: (String) -> Unit, onDone: (openCameras: Boolean) -> Unit) {
+    var other by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     val last = pages.size
     Column(
@@ -63,9 +65,20 @@ fun IntroScreen(settings: Settings, onBody: (String) -> Unit, onDone: () -> Unit
             } else {
                 Text(stringResource(R.string.intro_dial_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.intro_dial_body), style = MaterialTheme.typography.bodyLarge)
-                ChoiceChips(listOf(stringResource(R.string.body_red), stringResource(R.string.body_black)),
-                    Gear.bodies.indexOfFirst { it.id == settings.bodyId }.coerceAtLeast(0)) { onBody(Gear.bodies[it].id) }
-                Hint(stringResource(R.string.body_which))
+                val known = Gear.bodies.filter { !it.id.startsWith("any_") }.map { it.name.substringBefore(" (") }.distinct()
+                Hint(stringResource(R.string.intro_known, known.joinToString(", ")))
+                val ids = listOf(Gear.IIIF_RED.id, Gear.IIIF_BLACK.id, "other", "any_1000")
+                val current = if (other) 2 else ids.indexOf(settings.bodyId).let { if (it < 0) 2 else it }
+                ChoiceChips(listOf(stringResource(R.string.body_red), stringResource(R.string.body_black),
+                    stringResource(R.string.body_other), stringResource(R.string.body_none)), current) { i ->
+                    other = i == 2
+                    if (i != 2) onBody(ids[i])
+                }
+                Hint(stringResource(when (current) {
+                    2 -> R.string.intro_dial_other
+                    3 -> R.string.intro_no_model
+                    else -> R.string.body_which
+                }))
             }
         }
         Text(stringResource(R.string.intro_page, page + 1, last + 1), style = MaterialTheme.typography.labelMedium,
@@ -74,10 +87,10 @@ fun IntroScreen(settings: Settings, onBody: (String) -> Unit, onDone: () -> Unit
             if (page > 0) TextButton(onClick = { page-- }) { Text(stringResource(R.string.back)) }
             Spacer(Modifier.weight(1f))
             if (page < last) {
-                TextButton(onClick = onDone) { Text(stringResource(R.string.skip)) }
+                TextButton(onClick = { onDone(false) }) { Text(stringResource(R.string.skip)) }
                 Button(onClick = { page++ }) { Text(stringResource(R.string.next)) }
             } else {
-                Button(onClick = onDone) { Text(stringResource(R.string.start)) }
+                Button(onClick = { onDone(other) }) { Text(stringResource(R.string.start)) }
             }
         }
     }

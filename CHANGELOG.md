@@ -5,6 +5,11 @@
 First version.
 
 - Light meter with the phone camera. Tap a point to measure that spot. Hold the reading.
+- Cameras: about twenty film cameras to search, your own cameras, camera files to share, or no camera model.
+- Review after development: a reminder when a roll is finished, a rating for each photo, a better setting for each photo, advice, and a meter correction.
+- 3D model of the IIIf: turn it and tap a part.
+- A diagram for each Learn topic.
+- Anonymous reports and camera requests (form in the browser), or GitHub.
 - Sunny 16 guide when you do not want to use the camera.
 - Speed and aperture for the Leica IIIf (red or black dial) and the Elmar 50 mm f/3.5, with the steps to set both dials.
 - Other speed and aperture pairs for the same light. Priority: balanced, depth or motion.

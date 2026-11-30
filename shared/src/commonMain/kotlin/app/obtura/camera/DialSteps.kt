@@ -16,17 +16,21 @@ enum class StepKind {
     SUPPORT,
     /** After the photo, put the front dial back on its rest mark. */
     FRONT_BACK,
+    /** One-dial cameras: turn the speed dial to the mark. */
+    SET_SPEED,
 }
 
 object DialSteps {
     /** The steps to set [speed] on [body], from the Leitz instructions ("Setting shutter speeds - Summary"). */
-    fun forSpeed(body: Body, speed: Speed, handHeldSeconds: Double): List<Step> = when (speed.dial) {
-        Dial.FAST -> listOf(
+    fun forSpeed(body: Body, speed: Speed, handHeldSeconds: Double): List<Step> = when {
+        !body.twoDials -> listOf(Step(StepKind.WIND), Step(StepKind.SET_SPEED, speed.mark)) +
+            if (speed.seconds > handHeldSeconds * 1.01) listOf(Step(StepKind.SUPPORT)) else emptyList()
+        speed.dial == Dial.FAST -> listOf(
             Step(StepKind.FRONT_ON_REST, body.slowRest),
             Step(StepKind.WIND),
             Step(StepKind.TOP_TO, speed.mark),
         ) + if (speed.seconds > handHeldSeconds * 1.01) listOf(Step(StepKind.SUPPORT)) else emptyList()
-        Dial.SLOW -> listOf(
+        else -> listOf(
             Step(StepKind.WIND),
             Step(StepKind.TOP_TO, body.slowIndex),
             Step(StepKind.FRONT_TO, speed.mark),

@@ -1,0 +1,24 @@
+name: Camera to add
+description: Ask to add a camera or a lens to the list in Obtura
+labels: [camera]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Camera name
+      placeholder: Olympus OM-2, Praktica MTL 5…
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Speeds and lens
+      description: Write each speed on the speed dial, and the lens with its apertures. You can paste or attach the camera file from Obtura (Cameras → Share this camera).
+      placeholder: "Speeds: B, 1, 2, 4, 8, 15, 30, 60, 125, 250, 500, 1000. Lens: 50 mm f/1.8 to f/16."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Where the speeds come from (the camera itself, the manual, a web page).

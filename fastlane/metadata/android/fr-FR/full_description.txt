@@ -1,19 +1,22 @@
-Obtura vous aide à faire de bonnes photos avec un Leica IIIf, même si vous débutez en argentique.
+Obtura vous aide à faire de bonnes photos avec un appareil argentique, même si vous débutez. Fait d'abord pour le Leica IIIf, il connaît une vingtaine d'appareils, et marche avec n'importe quel appareil, ou sans.
 
 <b>Posemètre</b>
 Le IIIf n'a pas de posemètre. Obtura mesure la lumière avec l'appareil photo du téléphone. Touchez un point pour mesurer seulement cet endroit. Obtura donne la vitesse et l'ouverture pour votre film, et les étapes pour régler les deux cadrans de vitesse. Pas d'appareil photo ? Utilisez le guide Sunny 16 : choisissez la lumière, recevez le même conseil.
 
 <b>Apprendre l'appareil</b>
-• Où est chaque commande, sur un dessin de l'appareil.
+• Où est chaque commande, sur un modèle 3D du IIIf que vous pouvez tourner.
 • Ce que veut dire chaque chiffre des cadrans et de l'objectif.
 • Chargement, rembobinage, flash et entretien, d'après la notice Leitz d'origine.
-• La physique simple : ouverture, obturateur, ISO, indice de lumination, mesure de la lumière, focale, profondeur de champ, télémètre.
+• La physique simple, avec un schéma par sujet : ouverture, obturateur, ISO, indice de lumination, mesure de la lumière, focale, profondeur de champ, télémètre.
 
 <b>Netteté</b>
 Profondeur de champ pour l'Elmar 50 mm, net jusqu'à l'infini, et mise au point par zone pour la rue.
 
-<b>Notez chaque vue</b>
-Enregistrez la vitesse, l'ouverture, une note et une photo témoin du téléphone pour chaque vue. Au retour du labo, comparez et apprenez de chaque pellicule.
+<b>Notez chaque vue, puis faites le bilan</b>
+Enregistrez la vitesse, l'ouverture, une note et une photo témoin du téléphone pour chaque vue. Quand la pellicule est terminée, Obtura vous le rappelle. Une fois les photos développées, notez chacune : Obtura montre un meilleur réglage pour chaque photo, donne des conseils, et peut régler une correction du posemètre.
+
+<b>Appareils</b>
+Cherchez parmi une vingtaine d'appareils (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zenit, FED, Kiev, Rollei, Yashica, Hasselblad), ajoutez le vôtre, partagez-le en fichier, ou demandez son ajout : anonymement, ou avec GitHub.
 
 <b>Privé</b>
 • Pas d'autorisation Internet, pas de compte, pas de publicité, pas de pisteur.

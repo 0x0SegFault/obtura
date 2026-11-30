@@ -4,7 +4,7 @@
 
 # Obtura
 
-**Light meter and guide for the Leica IIIf. Private, offline, for beginners.**
+**Light meter, guide and notebook for film cameras, made first for the Leica IIIf. Private, offline, for beginners.**
 
 [![Build & test](https://github.com/0x0SegFault/obtura/actions/workflows/build.yml/badge.svg)](https://github.com/0x0SegFault/obtura/actions/workflows/build.yml)
 [![License: EUPL 1.2](https://img.shields.io/badge/license-EUPL--1.2-blue.svg)](LICENSE)
@@ -15,17 +15,19 @@ English · Français
 
 </div>
 
-The Leica IIIf has no light meter. Obtura measures the light with your phone camera and tells you which speed and aperture to set, and how to set them on the two shutter dials. It also teaches you the camera and the simple physics of photography. For each frame, you can save the settings and a sample photo from the phone. When the film comes back from the lab, compare them and learn.
+The Leica IIIf has no light meter. Obtura measures the light with your phone camera and tells you which speed and aperture to set, and how to set them on your camera's dials. For each frame, you save the settings and a sample photo from the phone. When the roll is finished, Obtura reminds you to review it: once the photos are developed, rate each one, and Obtura tells you what to change next time. It also teaches the camera and the simple physics of photography, with diagrams.
+
+Obtura knows the Leica IIIf in detail (3D model, original instructions) and about twenty other film cameras. You can add your own camera, share it as a file, or use Obtura with no camera model at all.
 
 Obtura has no internet access, no account, no ads and no trackers. It works without Google Play Services. The only permission is the camera.
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_meter.png" width="16%" alt="Meter: phone camera reading, speed and aperture">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_meter.png" width="16%" alt="Meter: phone camera reading, camera and film">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_steps.png" width="16%" alt="Steps to set the IIIf dials">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_camera.png" width="16%" alt="Where to find the controls on the camera">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_camera.png" width="16%" alt="3D model of the IIIf with the top speed dial selected">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_focus.png" width="16%" alt="Depth of field for the Elmar 50 mm">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_rolls.png" width="16%" alt="A roll with notes and sample photos">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_learn.png" width="16%" alt="Learn: exposure and simple physics">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_review.png" width="16%" alt="Review of a developed roll with a better setting">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_learn.png" width="16%" alt="Learn: depth of field diagram">
 </p>
 
 ## Get the app
@@ -41,10 +43,12 @@ Updates install over the previous version and keep your data. Each release inclu
 
 - **Light meter.** The phone camera measures the light. Tap a point to measure only that spot (a face, the grass, a grey wall). Hold the reading while you set the camera.
 - **Sunny 16.** No camera? Choose the light (sun, clouds, shade, indoors) and get the same advice.
-- **Settings for your camera.** Speed and aperture that exist on the IIIf (red or black dial) and the Elmar 50 mm f/3.5, with the steps to set both dials. Other pairs for the same light. Priority: balanced, depth or motion.
+- **Settings for your camera.** Speed and aperture that exist on your camera and lens, with the steps to set the dials (both dials on the IIIf). Other pairs for the same light. Priority: balanced, depth or motion.
+- **Cameras.** Search about twenty film cameras (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zenit, FED, Kiev, Rollei, Yashica, Hasselblad), add your own in a minute, share it as a file, or use no camera model. Ask for a camera to be added for everyone, anonymously or with GitHub.
+- **Review after development.** When a roll is finished, Obtura reminds you. Rate each photo (good, too dark, too light, blurred, out of focus): Obtura shows a better setting for each photo, gives advice, and can set a meter correction.
 - **Focus.** Depth of field, sharp to infinity, and zone focusing for the street, in metres or feet.
-- **Camera guide.** A drawing of the camera with each control, what every number means, loading, rewinding, flash and care, from the original Leitz instructions. Link to the original manual.
-- **Learn.** Exposure, aperture, shutter, ISO, EV, metering, focal length, depth of field, the rangefinder, film latitude, and how to read your negatives.
+- **Camera guide.** A 3D model of the IIIf: turn it and tap a part to see what it does. What every number means, loading, rewinding, flash and care, from the original Leitz instructions. A general guide for other cameras.
+- **Learn.** Exposure, aperture, shutter, ISO, EV, metering, focal length, depth of field, the rangefinder, film latitude, and how to read your negatives. Each topic has a diagram.
 - **Roll notes.** For each frame: speed, aperture, a note, the time and a sample photo from the phone.
 - **Private.** Encrypted storage, app lock, hidden content, encrypted backups.
 
@@ -55,7 +59,7 @@ Updates install over the previous version and keep your data. Each release inclu
 3. It chooses a hand-held speed (1/50 or faster with 50 mm), then an aperture near f/8, or your priority. For negative film it prefers a little more light; for slide film a little less.
 4. It shows the steps for the dials: fast speeds on the top dial with the front dial on 25; slow speeds with the top dial on 25-1 and the front dial set.
 
-All facts and formulas, with their sources, are in [docs/SOURCES.md](docs/SOURCES.md). The exposure, dial and depth of field logic is in [`shared/`](shared) (Kotlin Multiplatform) and has unit tests, including the depth of field example from the IIIf manual.
+All facts and formulas, with their sources, are in [docs/SOURCES.md](docs/SOURCES.md). The exposure, dial, depth of field, 3D model and review logic is in [`shared/`](shared) (Kotlin Multiplatform) and has unit tests, including the depth of field example from the IIIf manual.
 
 **The phone meter is not a calibrated light meter.** Phones differ. Compare it with Sunny 16 on a sunny day and set a correction in Settings if needed.
 
@@ -66,6 +70,7 @@ All facts and formulas, with their sources, are in [docs/SOURCES.md](docs/SOURCE
 | Data collected by the developer | None |
 | Internet permission | None |
 | Permissions | Camera (meter and sample photos), fingerprint unlock (optional) |
+| Reports | Only when you send one, through a form in your browser (anonymous) or GitHub. See [reports/](reports) |
 | Storage | On your phone only, encrypted (AES-256-GCM, key in the Android Keystore) |
 | Sample photos | Re-encoded on the phone: no location or other metadata |
 | Backups | Only when you make one, encrypted with your password |

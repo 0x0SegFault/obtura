@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +65,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private fun dateText(iso: String): String = runCatching {
+internal fun dateText(iso: String): String = runCatching {
     LocalDate.parse(iso).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 }.getOrDefault(iso)
 
@@ -76,8 +77,13 @@ private fun dateTimeText(iso: String): String = runCatching {
 fun RollsScreen(vm: MainViewModel, data: AppData) {
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     var newRoll by remember { mutableStateOf(false) }
+    val reviewingId by vm.reviewing.collectAsState()
     val open = data.rolls.firstOrNull { it.id == openId }
-    if (open != null) {
+    val reviewRoll = data.rolls.firstOrNull { it.id == reviewingId }
+    if (reviewRoll != null) {
+        BackHandler { vm.reviewing.value = null }
+        ReviewScreen(vm, data, reviewRoll) { vm.reviewing.value = null }
+    } else if (open != null) {
         BackHandler { openId = null }
         RollDetail(vm, data, open) { openId = null }
     } else {
@@ -85,6 +91,7 @@ fun RollsScreen(vm: MainViewModel, data: AppData) {
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            ReviewReminder(data, vm) {}
             SectionCard(title = stringResource(R.string.rolls_title), icon = Icons.Outlined.CameraRoll) {
                 Hint(stringResource(R.string.rolls_intro))
                 Button(onClick = { newRoll = true }) {
@@ -107,6 +114,7 @@ private fun RollCard(r: Roll, onClick: () -> Unit) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(r.film.ifBlank { stringResource(R.string.film_unnamed) }, style = MaterialTheme.typography.titleMedium)
             Hint(stringResource(R.string.roll_line, r.iso, stringResource(filmKindName(r.kind)), dateText(r.loadedOn)))
+            if (r.camera.isNotBlank()) Hint(r.camera)
             Text(
                 stringResource(if (r.finished) R.string.roll_finished else R.string.roll_in_camera, r.frames.size, r.exposures),
                 style = MaterialTheme.typography.labelLarge,
@@ -133,6 +141,11 @@ private fun RollDetail(vm: MainViewModel, data: AppData, roll: Roll, onBack: () 
             }
         }
         Hint(stringResource(R.string.roll_compare_hint))
+        if (roll.frames.isNotEmpty() && (roll.finished || roll.frames.size >= roll.exposures)) {
+            Button(onClick = { vm.reviewing.value = roll.id }) {
+                Text(stringResource(if (roll.reviewed) R.string.review_again else R.string.review_start))
+            }
+        }
         roll.frames.forEach { f ->
             FrameRow(vm, f, onClick = { editing = f }, onPhoto = { f.photo?.let { viewing = it } })
         }
@@ -161,7 +174,7 @@ private fun RollDetail(vm: MainViewModel, data: AppData, roll: Roll, onBack: () 
 }
 
 @Composable
-private fun Thumbnail(vm: MainViewModel, id: String?, sizeDp: Int) {
+internal fun Thumbnail(vm: MainViewModel, id: String?, sizeDp: Int) {
     val bitmap by produceState<android.graphics.Bitmap?>(null, id) {
         value = id?.let { pid -> vm.photo(pid)?.let { withContext(Dispatchers.Default) { MeterCamera.decode(it, sizeDp * 3) } } }
     }
@@ -196,7 +209,7 @@ private fun FrameRow(vm: MainViewModel, f: Frame, onClick: () -> Unit, onPhoto: 
 }
 
 @Composable
-private fun PhotoViewer(vm: MainViewModel, id: String, onDismiss: () -> Unit) {
+internal fun PhotoViewer(vm: MainViewModel, id: String, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val bitmap by produceState<android.graphics.Bitmap?>(null, id) {
             value = vm.photo(id)?.let { withContext(Dispatchers.Default) { MeterCamera.decode(it, MeterCamera.MAX_SIDE) } }
@@ -210,8 +223,8 @@ private fun PhotoViewer(vm: MainViewModel, id: String, onDismiss: () -> Unit) {
 
 @Composable
 private fun FrameDialog(frame: Frame, data: AppData, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Frame) -> Unit) {
-    val body = Gear.body(data.settings.bodyId)
-    val lens = Gear.lens(data.settings.lensId)
+    val body = data.body()
+    val lens = data.lens()
     val speeds = body.speeds.map { it.seconds }
     var s by remember { mutableIntStateOf(speeds.indexOfFirst { v -> frame.seconds?.let { kotlin.math.abs(v - it) < 1e-6 } == true }.let { if (it < 0) speeds.indexOfFirst { v -> v >= 1.0 / 125 } else it }) }
     var a by remember { mutableIntStateOf(lens.apertures.indexOfFirst { v -> frame.aperture?.let { kotlin.math.abs(v - it) < 0.05 } == true }.let { if (it < 0) lens.apertures.indexOf(8.0).coerceAtLeast(0) else it }) }

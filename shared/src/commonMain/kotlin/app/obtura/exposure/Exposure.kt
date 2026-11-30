@@ -107,6 +107,12 @@ object Exposure {
         return if ('.' in text) text else "$text.0"
     }
 
+    fun log2(x: Double): Double = kotlin.math.log2(x)
+
+    /** 2^stops, and √2^stops (one stop of aperture is a factor √2). */
+    fun pow2(stops: Double): Double = 2.0.pow(stops)
+    fun sqrt2Pow(stops: Double): Double = 2.0.pow(stops / 2)
+
     /** Round to 1/3 stop, as meters show. */
     fun thirds(ev: Double): Double = round(ev * 3) / 3
 }

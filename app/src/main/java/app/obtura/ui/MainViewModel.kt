@@ -11,12 +11,19 @@ import app.obtura.ObturaApp
 import app.obtura.R
 import app.obtura.data.AppData
 import app.obtura.data.Frame
+import app.obtura.data.LightSource
+import app.obtura.data.Result
+import app.obtura.data.Review
 import app.obtura.data.LoadState
 import app.obtura.data.NotABackupException
 import app.obtura.data.Repository
 import app.obtura.data.Roll
 import app.obtura.data.Settings
 import app.obtura.data.WrongPasswordException
+import app.obtura.camera.Body
+import app.obtura.camera.CameraFiles
+import app.obtura.camera.Gear
+import app.obtura.camera.Lens
 import app.obtura.exposure.FilmKind
 import app.obtura.exposure.Light
 import kotlinx.coroutines.Dispatchers
@@ -106,8 +113,77 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(transform: (Settings) -> Settings) = edit { it.copy(settings = transform(it.settings)) }
 
+    /** Chooses a camera and a lens (the camera's first usual lens when [lensId] is null). */
+    fun selectCamera(bodyId: String, lensId: String? = null) = edit { d ->
+        val body = Gear.findBody(bodyId, d.cameras)
+        val lens = lensId ?: Gear.lensesFor(body, d.lenses).first().id
+        d.copy(settings = d.settings.copy(bodyId = body.id, lensId = lens))
+    }
+
+    /** Saves a camera made or edited on this phone, with its lens, and selects both. */
+    fun saveCamera(body: Body, lens: Lens) = edit(R.string.msg_camera_saved) { d ->
+        val b = body.copy(custom = true, lensIds = listOf(lens.id))
+        d.copy(
+            cameras = d.cameras.filter { it.id != b.id } + b,
+            lenses = d.lenses.filter { it.id != lens.id } + lens.copy(custom = true),
+            settings = d.settings.copy(bodyId = b.id, lensId = lens.id),
+        )
+    }
+
+    fun deleteCamera(id: String) = edit { d ->
+        val body = d.cameras.firstOrNull { it.id == id } ?: return@edit d
+        val usedElsewhere = d.cameras.filter { it.id != id }.flatMap { it.lensIds }.toSet()
+        val lenses = d.lenses.filter { it.id !in body.lensIds || it.id in usedElsewhere }
+        val selected = d.settings.bodyId == id
+        d.copy(
+            cameras = d.cameras.filter { it.id != id },
+            lenses = lenses,
+            settings = if (selected) d.settings.copy(bodyId = Gear.IIIF_RED.id, lensId = Gear.ELMAR_16.id) else d.settings,
+        )
+    }
+
+    fun importCamera(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val text = withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                }.decodeToString()
+                val file = CameraFiles.decode(text)
+                edit(R.string.msg_camera_imported) { d ->
+                    d.copy(
+                        cameras = d.cameras + file.body,
+                        lenses = d.lenses + file.lenses,
+                        settings = d.settings.copy(bodyId = file.body.id, lensId = file.lenses.firstOrNull()?.id ?: d.settings.lensId),
+                    )
+                }
+            } catch (_: Exception) {
+                say(R.string.msg_not_a_camera)
+            }
+        }
+    }
+
+    /** A camera file ready to hand to another app. */
+    val shareCameraUri = MutableStateFlow<Uri?>(null)
+
+    fun shareCamera(body: Body) = withBusy {
+        try {
+            val app = getApplication<Application>()
+            val data = (state.value as? UiState.Ready)?.data ?: return@withBusy
+            val lenses = body.lensIds.mapNotNull { id -> (data.lenses + Gear.lenses).firstOrNull { it.id == id } }
+            val file = withContext(Dispatchers.IO) {
+                val dir = File(app.cacheDir, "cameras").apply { mkdirs() }
+                dir.listFiles()?.forEach { it.delete() }
+                val name = body.name.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').lowercase().ifBlank { "camera" }
+                File(dir, "$name.${CameraFiles.EXTENSION}").apply { writeText(CameraFiles.encode(body, lenses)) }
+            }
+            shareCameraUri.value = FileProvider.getUriForFile(app, "${app.packageName}.backups", file)
+        } catch (_: Exception) {
+            say(R.string.msg_save_failed)
+        }
+    }
+
     fun newRoll(film: String, iso: Int, kind: FilmKind, exposures: Int) = edit(R.string.msg_roll_added) { d ->
-        val roll = Roll(UUID.randomUUID().toString(), film.trim(), iso, kind, exposures, LocalDate.now().toString())
+        val roll = Roll(UUID.randomUUID().toString(), film.trim(), iso, kind, exposures, LocalDate.now().toString(), camera = d.body().name)
         // The camera holds one film: loading a new roll finishes the others.
         d.copy(
             rolls = listOf(roll) + d.rolls.map { it.copy(finished = true) },
@@ -125,13 +201,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteFrame(rollId: String, number: Int) = editRoll(rollId) { r -> r.copy(frames = r.frames.filter { it.number != number }) }
 
+    /** The roll open in the review screen, if any. */
+    val reviewing = MutableStateFlow<String?>(null)
+
+    fun rateFrame(rollId: String, number: Int, result: Result?) = editRoll(rollId) { r ->
+        r.copy(frames = r.frames.map { if (it.number == number) it.copy(result = result) else it })
+    }
+
+    fun markReviewed(rollId: String) = editRoll(rollId, R.string.msg_review_done) { it.copy(finished = true, reviewed = true) }
+
+    /** Adds [change] stops to the meter correction (from a roll review). */
+    fun applyMeterChange(change: Double) = edit(R.string.msg_correction_set) { d ->
+        d.copy(settings = d.settings.copy(calibrationEv = Review.applyChange(d.settings.calibrationEv, change)))
+    }
+
     /** Saves a frame on the active roll with an optional sample photo. */
-    fun noteFrame(seconds: Double, aperture: Double, jpeg: ByteArray?, note: String = "") {
+    fun noteFrame(seconds: Double, aperture: Double, jpeg: ByteArray?, ev100: Double? = null, source: LightSource = LightSource.MANUAL, note: String = "") {
         val data = (state.value as? UiState.Ready)?.data ?: return
         val roll = data.rolls.firstOrNull { !it.finished } ?: return
         viewModelScope.launch {
             val photo = if (jpeg != null && demo.value == null) runCatching { repo.savePhoto(jpeg) }.getOrNull() else null
-            saveFrame(roll.id, Frame(roll.nextFrame, seconds, aperture, note, now(), photo))
+            saveFrame(roll.id, Frame(roll.nextFrame, seconds, aperture, note, now(), photo, ev100, source))
         }
     }
 

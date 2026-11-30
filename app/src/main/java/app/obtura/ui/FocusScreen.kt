@@ -48,17 +48,18 @@ fun distanceText(m: Double?, units: Units, infinity: String): String = when {
 
 @Composable
 fun FocusScreen(data: AppData) {
-    val lens = Gear.lens(data.settings.lensId)
+    val lens = data.lens()
+    val circle = data.body().format.circleMm
     val units = data.settings.units
     val marks = if (units == Units.FEET) FEET.map { it * FOOT } else METRES
     var a by remember { mutableIntStateOf(lens.apertures.indexOf(8.0).coerceAtLeast(0).coerceAtMost(lens.apertures.lastIndex)) }
     var d by remember { mutableIntStateOf(marks.indexOfFirst { it >= 3.0 }) }
     val aperture = lens.apertures[a.coerceAtMost(lens.apertures.lastIndex)]
     val focus = marks[d]
-    val zone = DepthOfField.zone(lens.focalMm, aperture, focus)
+    val zone = DepthOfField.zone(lens.focalMm, aperture, focus, circle)
     val inf = stringResource(R.string.infinity)
-    val h = DepthOfField.hyperfocalM(lens.focalMm, aperture)
-    val hZone = DepthOfField.zone(lens.focalMm, aperture, h)
+    val h = DepthOfField.hyperfocalM(lens.focalMm, aperture, circle)
+    val hZone = DepthOfField.zone(lens.focalMm, aperture, h, circle)
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -83,12 +84,12 @@ fun FocusScreen(data: AppData) {
         SectionCard(title = stringResource(R.string.zone_title), icon = Icons.Outlined.DirectionsWalk) {
             Hint(stringResource(R.string.zone_intro))
             listOf(8.0 to 3.0, 11.0 to 4.0, 16.0 to 5.0).filter { it.first in lens.apertures }.forEach { (n, s) ->
-                val z = DepthOfField.zone(lens.focalMm, n, s)
+                val z = DepthOfField.zone(lens.focalMm, n, s, circle)
                 Text(stringResource(R.string.zone_line, Exposure.apertureLabel(n), distanceText(s, units, inf),
                     distanceText(z.nearM, units, inf), distanceText(z.farM, units, inf)))
             }
         }
-        Hint(stringResource(R.string.focus_footer))
+        Hint(stringResource(R.string.focus_footer, lens.focalMm.toInt(), circle.toString()))
     }
 }
 

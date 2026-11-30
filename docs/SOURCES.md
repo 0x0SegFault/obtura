@@ -17,6 +17,30 @@ Each fact in Obtura comes from one of these sources. Facts that are not confirme
 
 **Not confirmed by a manual:** the slow-dial figures of the black-dial IIIf (1/15, 1/8, 1/4, 1/2, 1). The app asks the user to compare them with the camera. The dioptre lever under the rewind knob is described as "on most III models".
 
+## Other cameras
+
+| Fact | Source |
+|---|---|
+| Pentax K1000: 1 s to 1/1000, B, flash 1/60 | [Ken Rockwell: Pentax K1000](https://www.kenrockwell.com/pentax/k1000.htm) |
+| Canon AE-1: 2 s to 1/1000, flash 1/60 | [mikeeckman.com: AE-1 Program vs K1000](https://mikeeckman.com/2019/08/student-camera-showdown-canon-ae-1-program-vs-pentax-k1000/) |
+| Nikon FM2n: 1 s to 1/4000, flash 1/250 | [Wikipedia: Nikon FM2](https://en.wikipedia.org/wiki/Nikon_FM2) |
+| Zenit-E: 1/30 to 1/500, B, flash 1/30 | [camera-wiki: Zenit E](https://camera-wiki.org/wiki/Zenit_E) |
+| FED-2: 1/25 to 1/500 (early), 1/30 to 1/500 (FED-2d) | [sovietcameras.org: FED-2](https://sovietcameras.org/fed-2/) |
+| Kiev 4: 1/2 to 1/1000 (1/1250 on early bodies), flash 1/25 | [Kiev-4 user manual](https://www.manualslib.com/guide/4426453/kiev-4-and-kiev-4a-camera-user-manual.html) |
+| Canonet QL17 GIII: 1/4 to 1/500, 40 mm f/1.7 to f/16 | [camera-wiki: Canonet QL17 GIII](https://camera-wiki.org/wiki/Canon_Canonet_QL_17_GIII) |
+| Rollei 35: 1/2 to 1/500, Tessar 40 mm f/3.5 to f/22 | [filmphotography.eu: Rollei 35](https://filmphotography.eu/en/camera/rollei-35/) |
+
+The other catalogue cameras (Leica M3 and M6, Nikon F, Olympus OM-1, Minolta SR-T 101, Yashica Mat-124G, Hasselblad 500C/M) use the common speed series of their time. In the app, every camera that is not checked in a manual says so and asks the user to compare the speeds with the camera.
+
+## Review after development
+
+| Rule | Why |
+|---|---|
+| Most photos metered with the phone too dark (or too light): change the meter correction by ⅓ stop (half of them) or ⅔ stop (three quarters) | A small, repeatable correction, like the calibration of a hand-held meter. Limited to ±2 stops. |
+| Too dark: next time one stop more light (aperture one stop wider, else a speed one stop slower) | One stop doubles the light (see Exposure). Keeping the speed keeps the same movement in the photo. |
+| Blurred at speeds slower than 1/(2 × focal length): use a faster speed or a support | Hand-held rule of thumb, with a margin of one stop. |
+| Out of focus at f/5.6 and wider: focus with care | Depth of field is small at wide apertures (see Optics). |
+
 ## Exposure
 
 | Fact | Source |

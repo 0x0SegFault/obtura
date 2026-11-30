@@ -1,19 +1,22 @@
-Obtura helps you take good photos with a Leica IIIf, even if you are new to film photography.
+Obtura helps you take good photos with a film camera, even if you are new to film photography. Made first for the Leica IIIf, it knows about twenty film cameras, and works with any camera or none.
 
 <b>Light meter</b>
 The IIIf has no light meter. Obtura measures the light with the phone camera. Tap a point to measure only that spot. Obtura gives the speed and the aperture for your film, and the steps to set both shutter dials. No camera? Use the Sunny 16 guide: choose the light, get the same advice.
 
 <b>Learn the camera</b>
-• Where each control is, on a drawing of the camera.
+• Where each control is, on a 3D model of the IIIf that you can turn.
 • What every number on the dials and the lens means.
 • Loading, rewinding, flash and care, from the original Leitz instructions.
-• Simple physics: aperture, shutter, ISO, exposure value, metering, focal length, depth of field, the rangefinder.
+• Simple physics with a diagram for each topic: aperture, shutter, ISO, exposure value, metering, focal length, depth of field, the rangefinder.
 
 <b>Focus</b>
 Depth of field for the Elmar 50 mm, sharp to infinity, and zone focusing for the street.
 
-<b>Note each frame</b>
-Save the speed, the aperture, a note and a sample photo from the phone for each frame. When the film comes back from the lab, compare them and learn from each roll.
+<b>Note each frame, then review</b>
+Save the speed, the aperture, a note and a sample photo from the phone for each frame. When the roll is finished, Obtura reminds you. Once the photos are developed, rate each one: Obtura shows a better setting for each photo, gives advice, and can set a meter correction.
+
+<b>Cameras</b>
+Search about twenty cameras (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zenit, FED, Kiev, Rollei, Yashica, Hasselblad), add your own, share it as a file, or ask for one to be added: anonymously, or with GitHub.
 
 <b>Private</b>
 • No internet permission, no account, no ads, no trackers.

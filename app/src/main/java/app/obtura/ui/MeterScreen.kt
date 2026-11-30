@@ -84,11 +84,11 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 @Composable
-fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpenGuide: () -> Unit) {
+fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpenGuide: () -> Unit, onOpenCameras: () -> Unit, onReview: () -> Unit) {
     val context = LocalContext.current
     val settings = data.settings
-    val body = Gear.body(settings.bodyId)
-    val lens = Gear.lens(settings.lensId)
+    val body = data.body()
+    val lens = data.lens()
     val source by vm.source.collectAsState()
     val light by vm.light.collectAsState()
     val held by vm.held.collectAsState()
@@ -115,6 +115,8 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        CrashBanner()
+        ReviewReminder(data, vm, onReview)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             Source.entries.forEachIndexed { i, s ->
                 SegmentedButton(
@@ -151,6 +153,7 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
         }
         if (source == Source.SUNNY) SunnyPicker(light) { vm.light.value = it }
 
+        CameraLine(body.name, lens.name, onOpenCameras)
         FilmLine(settings.iso, settings.filmKind) { filmDialog = true }
 
         if (ev == null) {
@@ -176,7 +179,8 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
                             saving = true
                             scope.launch {
                                 val jpeg = if (granted && !cameraFailed) runCatching { camera.takeSample() }.getOrNull() else null
-                                vm.noteFrame(shown.speed.seconds, shown.aperture.value, jpeg)
+                                vm.noteFrame(shown.speed.seconds, shown.aperture.value, jpeg, ev,
+                                    if (source == Source.CAMERA) app.obtura.data.LightSource.METER else app.obtura.data.LightSource.SUNNY)
                                 saving = false
                             }
                         },
@@ -304,6 +308,19 @@ fun filmKindName(k: FilmKind) = when (k) {
 }
 
 @Composable
+private fun CameraLine(body: String, lens: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(body, style = MaterialTheme.typography.bodyLarge)
+                Hint(lens)
+            }
+            Icon(Icons.Outlined.CameraAlt, stringResource(R.string.camera_change))
+        }
+    }
+}
+
+@Composable
 private fun FilmLine(iso: Int, kind: FilmKind, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -381,17 +398,20 @@ private fun StepsCard(s: Setting, body: app.obtura.camera.Body, focal: Double, c
         DialSteps.forSpeed(body, s.speed, 1.0 / focal).forEach { st ->
             lines += when (st.kind) {
                 StepKind.FRONT_ON_REST -> stringResource(R.string.step_front_rest, st.mark)
-                StepKind.WIND -> stringResource(R.string.step_wind)
+                StepKind.WIND -> stringResource(if (body.twoDials) R.string.step_wind else R.string.step_wind_any)
                 StepKind.TOP_TO -> stringResource(R.string.step_top_to, st.mark)
                 StepKind.FRONT_TO -> stringResource(R.string.step_front_to, st.mark)
                 StepKind.SUPPORT -> stringResource(R.string.step_support)
                 StepKind.FRONT_BACK -> stringResource(R.string.step_front_back, st.mark)
+                StepKind.SET_SPEED -> stringResource(R.string.step_set_speed, st.mark, Exposure.speedLabel(s.speed.seconds))
             }
         }
+        val elmar = body.guide == app.obtura.camera.Guide.LEICA_IIIF
         lines += if (s.aperture.half) {
-            stringResource(R.string.step_aperture_half, Exposure.apertureLabel(s.aperture.between!!.first), Exposure.apertureLabel(s.aperture.between!!.second))
+            stringResource(if (elmar) R.string.step_aperture_half else R.string.step_aperture_half_any,
+                Exposure.apertureLabel(s.aperture.between!!.first), Exposure.apertureLabel(s.aperture.between!!.second))
         } else {
-            stringResource(R.string.step_aperture, Exposure.apertureLabel(s.aperture.value))
+            stringResource(if (elmar) R.string.step_aperture else R.string.step_aperture_any, Exposure.apertureLabel(s.aperture.value))
         }
         lines += stringResource(R.string.step_focus)
         lines.forEachIndexed { i, line ->
@@ -401,7 +421,7 @@ private fun StepsCard(s: Setting, body: app.obtura.camera.Body, focal: Double, c
                 Text(line, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        Text(stringResource(R.string.where_are_controls), color = MaterialTheme.colorScheme.primary,
+        Text(stringResource(if (body.guide == app.obtura.camera.Guide.LEICA_IIIF) R.string.where_are_controls else R.string.general_guide), color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onOpenGuide).padding(vertical = 6.dp))
     }
 }

@@ -17,6 +17,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -35,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +49,7 @@ import androidx.core.net.toUri
 import app.obtura.BuildConfig
 import app.obtura.LockGate
 import app.obtura.R
+import app.obtura.feedback.Feedback
 import app.obtura.camera.Gear
 import app.obtura.data.AppData
 import app.obtura.data.Units
@@ -53,7 +58,7 @@ import app.obtura.exposure.Exposure
 const val SOURCE_URL = "https://github.com/0x0SegFault/obtura"
 
 @Composable
-fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, onIntro: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, onIntro: () -> Unit, onCameras: () -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val s = data.settings
     val context = LocalContext.current
@@ -64,6 +69,8 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
     var confirmWipe by remember { mutableStateOf(false) }
     var lockUnavailable by remember { mutableStateOf(false) }
+    var reportKind by rememberSaveable { mutableStateOf<Feedback.Kind?>(null) }
+    var showMyReports by rememberSaveable { mutableStateOf(false) }
     val pending by vm.pendingImport.collectAsState()
     val shareUri by vm.shareBackupUri.collectAsState()
     val shareTitle = stringResource(R.string.backup_share_title)
@@ -85,22 +92,7 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
         }
 
         SectionCard(title = stringResource(R.string.section_camera), icon = Icons.Outlined.CameraAlt) {
-            Text(stringResource(R.string.camera_body), style = MaterialTheme.typography.labelLarge)
-            ChoiceChips(listOf(stringResource(R.string.body_red), stringResource(R.string.body_black)),
-                Gear.bodies.indexOfFirst { it.id == s.bodyId }.coerceAtLeast(0)) { i ->
-                vm.updateSettings { it.copy(bodyId = Gear.bodies[i].id) }
-            }
-            val body = Gear.body(s.bodyId)
-            Hint(stringResource(R.string.body_speeds, body.speeds.joinToString("  ") { it.mark }))
-            Hint(stringResource(if (body.checked) R.string.body_checked else R.string.body_unchecked))
-            Hint(stringResource(R.string.body_which))
-            Divider()
-            Text(stringResource(R.string.lens), style = MaterialTheme.typography.labelLarge)
-            ChoiceChips(listOf(stringResource(R.string.lens_16), stringResource(R.string.lens_22), stringResource(R.string.lens_old)),
-                Gear.lenses.indexOfFirst { it.id == s.lensId }.coerceAtLeast(0)) { i ->
-                vm.updateSettings { it.copy(lensId = Gear.lenses[i].id) }
-            }
-            Hint(stringResource(R.string.lens_which))
+            ClickRow(Icons.Outlined.CameraAlt, data.body().name, data.lens().name + " · " + stringResource(R.string.camera_change), onClick = onCameras)
             Divider()
             Text(stringResource(R.string.units), style = MaterialTheme.typography.labelLarge)
             ChoiceChips(listOf(stringResource(R.string.units_metres), stringResource(R.string.units_feet)), s.units.ordinal) { i ->
@@ -131,6 +123,16 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
             ClickRow(Icons.Outlined.Restore, stringResource(R.string.restore_backup), stringResource(R.string.restore_backup_hint)) {
                 LockGate.skipNextLock()
                 openBackup.launch(arrayOf("*/*"))
+            }
+        }
+
+        SectionCard(title = stringResource(R.string.section_help)) {
+            Hint(stringResource(R.string.feedback_intro))
+            ClickRow(Icons.Outlined.BugReport, stringResource(R.string.feedback_bug), stringResource(R.string.feedback_bug_hint)) { reportKind = Feedback.Kind.BUG }
+            ClickRow(Icons.Outlined.Lightbulb, stringResource(R.string.feedback_feature), stringResource(R.string.feedback_feature_hint)) { reportKind = Feedback.Kind.FEATURE }
+            ClickRow(Icons.Outlined.CameraAlt, stringResource(R.string.feedback_camera), stringResource(R.string.feedback_camera_hint)) { reportKind = Feedback.Kind.CAMERA }
+            if (Feedback.anonymousFormAvailable) {
+                ClickRow(Icons.Outlined.Inbox, stringResource(R.string.my_reports), stringResource(R.string.my_reports_hint)) { showMyReports = true }
             }
         }
 
@@ -177,6 +179,8 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
         ConfirmDialog(stringResource(R.string.wipe), stringResource(R.string.wipe_confirm), stringResource(R.string.wipe_yes),
             onConfirm = vm::wipe, onDismiss = { confirmWipe = false })
     }
+    reportKind?.let { kind -> ReportSheet(kind, onSent = {}, onDismiss = { reportKind = null }) }
+    if (showMyReports) MyReportsSheet(onDismiss = { showMyReports = false })
     if (lockUnavailable) {
         ConfirmDialog(stringResource(R.string.app_lock), stringResource(R.string.app_lock_unavailable),
             stringResource(R.string.ok), onConfirm = {}, onDismiss = { lockUnavailable = false })

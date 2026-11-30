@@ -76,26 +76,31 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
                 return
             }
             var intro by rememberSaveable { mutableStateOf(false) }
+            var afterIntroCameras by rememberSaveable { mutableStateOf(false) }
             if (!data.settings.introSeen || intro) {
-                IntroScreen(data.settings, onBody = { id -> vm.updateSettings { it.copy(bodyId = id) } }) {
+                IntroScreen(data.settings, onBody = { id -> vm.selectCamera(id) }) { openCameras ->
                     intro = false
+                    afterIntroCameras = openCameras
                     vm.updateSettings { it.copy(introSeen = true) }
                 }
                 return
             }
             var tab by rememberSaveable { mutableIntStateOf(0) }
             var settings by rememberSaveable { mutableStateOf(false) }
+            var cameras by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(afterIntroCameras) { if (afterIntroCameras) { cameras = true; afterIntroCameras = false } }
+            val overlay = settings || cameras
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
-                    if (!settings) TopAppBar(
+                    if (!overlay) TopAppBar(
                         title = { Text(stringResource(R.string.app_name)) },
                         actions = { IconButton(onClick = { settings = true }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) } },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     )
                 },
                 bottomBar = {
-                    if (!settings) NavigationBar {
+                    if (!overlay) NavigationBar {
                         Tab.entries.forEachIndexed { i, t ->
                             NavigationBarItem(
                                 selected = tab == i, onClick = { tab = i },
@@ -106,12 +111,16 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
                 },
             ) { pad ->
                 Box(Modifier.padding(pad).fillMaxSize()) {
-                    if (settings) {
-                        SettingsScreen(vm, data, canUseLock, onIntro = { settings = false; intro = true }) { settings = false }
+                    if (cameras) {
+                        CamerasScreen(vm, data) { cameras = false }
+                    } else if (settings) {
+                        SettingsScreen(vm, data, canUseLock, onIntro = { settings = false; intro = true },
+                            onCameras = { cameras = true }) { settings = false }
                     } else when (Tab.entries[tab]) {
-                        Tab.METER -> MeterScreen(vm, data, onOpenRolls = { tab = Tab.ROLLS.ordinal }, onOpenGuide = { tab = Tab.GUIDE.ordinal })
+                        Tab.METER -> MeterScreen(vm, data, onOpenRolls = { tab = Tab.ROLLS.ordinal }, onOpenGuide = { tab = Tab.GUIDE.ordinal },
+                            onOpenCameras = { cameras = true }, onReview = { tab = Tab.ROLLS.ordinal })
                         Tab.FOCUS -> FocusScreen(data)
-                        Tab.GUIDE -> GuideScreen()
+                        Tab.GUIDE -> GuideScreen(data) { cameras = true }
                         Tab.LEARN -> LearnScreen()
                         Tab.ROLLS -> RollsScreen(vm, data)
                     }
