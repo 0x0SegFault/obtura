@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Dependency updates are proposed by Dependabot and reviewed manually. -->
+    <issue id="GradleDependency" severity="informational" />
+    <issue id="NewerVersionAvailable" severity="informational" />
+    <!-- Adaptive icons still need the -v26 qualifier for aapt to pick them up. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+    <!-- Android Gradle plugin 8.13 supports up to API 36; API 37 comes with the AGP 9 migration. -->
+    <issue id="OldTargetApi" severity="informational" />
+    <!-- "25-1" and "30-1" are the marks engraved on the speed dial: keep the plain hyphen. -->
+    <issue id="TypographyDashes" severity="ignore" />
+    <!-- "1/2", "1/25" are shutter speeds as photographers write them, not fractions to typeset. -->
+    <issue id="TypographyFractions" severity="ignore" />
+</lint>

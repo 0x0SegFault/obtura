@@ -1,0 +1,24 @@
+Obtura vous aide à faire de bonnes photos avec un Leica IIIf, même si vous débutez en argentique.
+
+<b>Posemètre</b>
+Le IIIf n'a pas de posemètre. Obtura mesure la lumière avec l'appareil photo du téléphone. Touchez un point pour mesurer seulement cet endroit. Obtura donne la vitesse et l'ouverture pour votre film, et les étapes pour régler les deux cadrans de vitesse. Pas d'appareil photo ? Utilisez le guide Sunny 16 : choisissez la lumière, recevez le même conseil.
+
+<b>Apprendre l'appareil</b>
+• Où est chaque commande, sur un dessin de l'appareil.
+• Ce que veut dire chaque chiffre des cadrans et de l'objectif.
+• Chargement, rembobinage, flash et entretien, d'après la notice Leitz d'origine.
+• La physique simple : ouverture, obturateur, ISO, indice de lumination, mesure de la lumière, focale, profondeur de champ, télémètre.
+
+<b>Netteté</b>
+Profondeur de champ pour l'Elmar 50 mm, net jusqu'à l'infini, et mise au point par zone pour la rue.
+
+<b>Notez chaque vue</b>
+Enregistrez la vitesse, l'ouverture, une note et une photo témoin du téléphone pour chaque vue. Au retour du labo, comparez et apprenez de chaque pellicule.
+
+<b>Privé</b>
+• Pas d'autorisation Internet, pas de compte, pas de publicité, pas de pisteur.
+• La seule autorisation est l'appareil photo, utilisé seulement quand le posemètre est ouvert.
+• Notes et photos témoins chiffrées sur votre téléphone. Verrouillage et sauvegardes chiffrées.
+• Fonctionne sans les services Google.
+
+Logiciel libre (EUPL 1.2). Fait avec l'aide de l'IA. Leica, Leitz et Elmar sont des noms de leurs propriétaires ; Obtura n'a pas de lien avec eux.

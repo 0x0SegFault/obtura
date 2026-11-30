@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obtura icon: the iris of a lens, six blades around the opening. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFE8B04B" android:strokeWidth="4.5" android:fillColor="#00000000" android:pathData="M29,54 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+    <path android:strokeColor="#FFE8B04B" android:strokeWidth="3" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M62.66,59.00 L54.00,64.00 L45.34,59.00 L45.34,49.00 L54.00,44.00 L62.66,49.00 Z" />
+    <path android:strokeColor="#FFE8B04B" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M54.00,64.00 L38.95,72.69 M45.34,59.00 L30.29,50.31 M45.34,49.00 L45.34,31.62 M54.00,44.00 L69.05,35.31 M62.66,49.00 L77.71,57.69 M62.66,59.00 L62.66,76.38" />
+</vector>

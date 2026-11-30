@@ -1,0 +1,229 @@
+package app.obtura.ui
+
+import android.app.Application
+import android.content.pm.ApplicationInfo
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.core.content.FileProvider
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import app.obtura.ObturaApp
+import app.obtura.R
+import app.obtura.data.AppData
+import app.obtura.data.Frame
+import app.obtura.data.LoadState
+import app.obtura.data.NotABackupException
+import app.obtura.data.Repository
+import app.obtura.data.Roll
+import app.obtura.data.Settings
+import app.obtura.data.WrongPasswordException
+import app.obtura.exposure.FilmKind
+import app.obtura.exposure.Light
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+
+sealed interface UiState {
+    data object Loading : UiState
+    data object Failed : UiState
+    data class Ready(val data: AppData) : UiState
+}
+
+/** Where the light value comes from on the meter screen. */
+enum class Source { CAMERA, SUNNY }
+
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+    private val repo: Repository = (app as ObturaApp).repository
+
+    /** Debug builds only: a sample roll shown instead of the stored data, never saved. */
+    private val demo = MutableStateFlow<AppData?>(null)
+
+    val state: StateFlow<UiState> = combine(repo.state, demo) { s, d ->
+        when {
+            d != null -> UiState.Ready(d)
+            s is LoadState.Failed -> UiState.Failed
+            s is LoadState.Ready -> UiState.Ready(s.data)
+            else -> UiState.Loading
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState.Loading)
+
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    val messages: SharedFlow<Int> = _messages
+
+    // Meter screen state, kept while the app runs (not saved).
+    val source = MutableStateFlow(Source.CAMERA)
+    val light = MutableStateFlow(Light.SUN)
+    val held = MutableStateFlow<Double?>(null)
+
+    val pendingImport = MutableStateFlow<Repository.Backup?>(null)
+    val busy = MutableStateFlow(false)
+    val shareBackupUri = MutableStateFlow<Uri?>(null)
+
+    fun showDemoData() {
+        val debuggable = getApplication<Application>().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (!debuggable) return
+        val day = LocalDate.now()
+        demo.value = AppData(
+            settings = Settings(introSeen = true, iso = 400),
+            rolls = listOf(
+                Roll("demo1", "Ilford HP5 Plus", 400, FilmKind.BW_NEGATIVE, 36, day.minusDays(3).toString(), frames = listOf(
+                    Frame(1, 1.0 / 500, 11.0, "Harbour, bright sun", day.minusDays(3).atTime(10, 12).toString()),
+                    Frame(2, 1.0 / 200, 8.0, "Market, open shade", day.minusDays(2).atTime(11, 40).toString()),
+                    Frame(3, 1.0 / 50, 3.5, "Café window, inside", day.minusDays(1).atTime(17, 5).toString()),
+                )),
+                Roll("demo0", "Kodak Gold 200", 200, FilmKind.COLOR_NEGATIVE, 24, day.minusDays(40).toString(), finished = true),
+            ),
+        )
+    }
+
+    private fun say(@StringRes msg: Int) {
+        _messages.tryEmit(msg)
+    }
+
+    private fun edit(@StringRes done: Int? = null, transform: (AppData) -> AppData) {
+        demo.value?.let { demo.value = transform(it); done?.let(::say); return }
+        viewModelScope.launch {
+            try {
+                repo.update(transform)
+                done?.let(::say)
+            } catch (_: Exception) {
+                say(R.string.msg_save_failed)
+            }
+        }
+    }
+
+    fun updateSettings(transform: (Settings) -> Settings) = edit { it.copy(settings = transform(it.settings)) }
+
+    fun newRoll(film: String, iso: Int, kind: FilmKind, exposures: Int) = edit(R.string.msg_roll_added) { d ->
+        val roll = Roll(UUID.randomUUID().toString(), film.trim(), iso, kind, exposures, LocalDate.now().toString())
+        // The camera holds one film: loading a new roll finishes the others.
+        d.copy(
+            rolls = listOf(roll) + d.rolls.map { it.copy(finished = true) },
+            settings = d.settings.copy(iso = iso, filmKind = kind),
+        )
+    }
+
+    fun setFinished(rollId: String, finished: Boolean) = editRoll(rollId) { it.copy(finished = finished) }
+
+    fun deleteRoll(rollId: String) = edit { d -> d.copy(rolls = d.rolls.filter { it.id != rollId }) }
+
+    fun saveFrame(rollId: String, frame: Frame) = editRoll(rollId, R.string.msg_frame_saved) { r ->
+        r.copy(frames = (r.frames.filter { it.number != frame.number } + frame).sortedBy { it.number })
+    }
+
+    fun deleteFrame(rollId: String, number: Int) = editRoll(rollId) { r -> r.copy(frames = r.frames.filter { it.number != number }) }
+
+    /** Saves a frame on the active roll with an optional sample photo. */
+    fun noteFrame(seconds: Double, aperture: Double, jpeg: ByteArray?, note: String = "") {
+        val data = (state.value as? UiState.Ready)?.data ?: return
+        val roll = data.rolls.firstOrNull { !it.finished } ?: return
+        viewModelScope.launch {
+            val photo = if (jpeg != null && demo.value == null) runCatching { repo.savePhoto(jpeg) }.getOrNull() else null
+            saveFrame(roll.id, Frame(roll.nextFrame, seconds, aperture, note, now(), photo))
+        }
+    }
+
+    suspend fun photo(id: String): ByteArray? = repo.photo(id)
+
+    private fun editRoll(id: String, @StringRes done: Int? = null, change: (Roll) -> Roll) = edit(done) { d ->
+        d.copy(rolls = d.rolls.map { if (it.id == id) change(it) else it })
+    }
+
+    fun exportBackup(uri: Uri, password: CharArray) = withBusy {
+        try {
+            write(uri, repo.exportBackup(password))
+            say(R.string.msg_backup_done)
+        } catch (_: Exception) {
+            say(R.string.msg_backup_failed)
+        } finally {
+            password.fill('\u0000')
+        }
+    }
+
+    /** Encrypted backup file ready to hand to another app (cloud drive, email…). */
+    fun shareBackup(password: CharArray) = withBusy {
+        try {
+            val app = getApplication<Application>()
+            val blob = repo.exportBackup(password)
+            val file = withContext(Dispatchers.IO) {
+                val dir = File(app.cacheDir, "backups").apply { mkdirs() }
+                dir.listFiles()?.forEach { it.delete() }
+                File(dir, backupName()).apply { writeBytes(blob) }
+            }
+            shareBackupUri.value = FileProvider.getUriForFile(app, "${app.packageName}.backups", file)
+        } catch (_: Exception) {
+            say(R.string.msg_backup_failed)
+        } finally {
+            password.fill('\u0000')
+        }
+    }
+
+    fun readBackup(uri: Uri, password: CharArray) = withBusy {
+        try {
+            val blob = withContext(Dispatchers.IO) {
+                getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+            }
+            pendingImport.value = withContext(Dispatchers.Default) { Repository.decodeBackup(blob, password) }
+        } catch (_: WrongPasswordException) {
+            say(R.string.msg_wrong_password)
+        } catch (_: NotABackupException) {
+            say(R.string.msg_not_a_backup)
+        } catch (_: Exception) {
+            say(R.string.msg_restore_failed)
+        } finally {
+            password.fill('\u0000')
+        }
+    }
+
+    fun confirmImport() {
+        val backup = pendingImport.value ?: return
+        pendingImport.value = null
+        withBusy {
+            try {
+                repo.restore(backup)
+                say(R.string.msg_restore_done)
+            } catch (_: Exception) {
+                say(R.string.msg_restore_failed)
+            }
+        }
+    }
+
+    fun wipe() = withBusy {
+        demo.value = null
+        repo.wipe()
+        say(R.string.msg_wiped)
+    }
+
+    private suspend fun write(uri: Uri, bytes: ByteArray) = withContext(Dispatchers.IO) {
+        getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) }
+            ?: throw java.io.IOException("Cannot open the file")
+    }
+
+    private fun withBusy(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            busy.value = true
+            try {
+                block()
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+
+    companion object {
+        fun backupName() = "obtura-backup-${LocalDate.now()}.obtura"
+        fun now(): String = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES).toString()
+    }
+}
