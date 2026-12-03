@@ -27,12 +27,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.obtura.R
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import app.obtura.camera.Gear
 import app.obtura.data.AppData
 import app.obtura.data.Units
 import app.obtura.exposure.Exposure
 import app.obtura.focus.DepthOfField
 import java.util.Locale
+import kotlin.math.exp
 import kotlin.math.ln
 
 private val METRES = listOf(1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 20.0)
@@ -73,7 +78,10 @@ fun FocusScreen(data: AppData) {
             Stepper(distanceText(focus, units, inf), d > 0, d < marks.lastIndex, { d-- }, { d++ })
             val range = stringResource(R.string.sharp_from_to, distanceText(zone.nearM, units, inf), distanceText(zone.farM, units, inf))
             Text(range, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            ZoneBar(zone.nearM, zone.farM, focus, range)
+            ZoneBar(zone.nearM, zone.farM, focus, range) { m ->
+                d = marks.indices.minBy { kotlin.math.abs(ln(marks[it]) - ln(m)) }
+            }
+            Hint(stringResource(R.string.focus_drag))
             Hint(stringResource(R.string.focus_rule))
         }
         SectionCard(title = stringResource(R.string.hyperfocal_title)) {
@@ -93,15 +101,22 @@ fun FocusScreen(data: AppData) {
     }
 }
 
-/** Distance line from 0.7 m to infinity on a log scale: the sharp zone in colour, the focus point as a tick. */
+/**
+ * Distance line from 0.7 m to 60 m on a log scale: the sharp zone in colour, the focus point as a tick.
+ * Tap or drag on it to choose the focus distance ([onPick] gets metres).
+ */
 @Composable
-private fun ZoneBar(near: Double, far: Double?, focus: Double, description: String) {
+private fun ZoneBar(near: Double, far: Double?, focus: Double, description: String, onPick: (Double) -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceVariant
     val tick = MaterialTheme.colorScheme.onSurface
-    Canvas(Modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = description }) {
-        val lo = ln(0.7)
-        val hi = ln(60.0)
+    val lo = ln(0.7)
+    val hi = ln(60.0)
+    val pick by rememberUpdatedState(onPick)
+    fun metres(x: Float, width: Int) = exp(lo + (x / width).coerceIn(0f, 1f) * (hi - lo))
+    Canvas(Modifier.fillMaxWidth().height(40.dp).semantics { contentDescription = description }
+        .pointerInput(Unit) { detectTapGestures { pick(metres(it.x, size.width)) } }
+        .pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume(); pick(metres(change.position.x, size.width)) } }) {
         fun x(m: Double) = (((ln(m.coerceIn(0.7, 60.0)) - lo) / (hi - lo)) * size.width).toFloat()
         val y = size.height / 2 - 8.dp.toPx()
         val bar = 16.dp.toPx()
@@ -110,6 +125,7 @@ private fun ZoneBar(near: Double, far: Double?, focus: Double, description: Stri
         val x1 = if (far == null) size.width else x(far)
         drawRoundRect(accent, Offset(x0, y), Size((x1 - x0).coerceAtLeast(4f), bar), CornerRadius(bar / 2))
         val xf = x(focus)
-        drawLine(tick, Offset(xf, 0f), Offset(xf, size.height), strokeWidth = 2.dp.toPx())
+        drawLine(tick, Offset(xf, 0f), Offset(xf, size.height), strokeWidth = 3.dp.toPx())
+        drawCircle(tick, 6.dp.toPx(), Offset(xf, size.height / 2))
     }
 }

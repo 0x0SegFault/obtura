@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.obtura.R
+import app.obtura.ui.theme.BoxShape
 import app.obtura.camera.Gear
 import app.obtura.data.Settings
 
@@ -88,9 +89,9 @@ fun IntroScreen(settings: Settings, onBody: (String) -> Unit, onDone: (openCamer
             Spacer(Modifier.weight(1f))
             if (page < last) {
                 TextButton(onClick = { onDone(false) }) { Text(stringResource(R.string.skip)) }
-                Button(onClick = { page++ }) { Text(stringResource(R.string.next)) }
+                Button(shape = BoxShape, onClick = { page++ }) { Text(stringResource(R.string.next)) }
             } else {
-                Button(onClick = { onDone(other) }) { Text(stringResource(R.string.start)) }
+                Button(shape = BoxShape, onClick = { onDone(other) }) { Text(stringResource(R.string.start)) }
             }
         }
     }

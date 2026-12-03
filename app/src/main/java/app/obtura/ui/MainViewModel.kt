@@ -74,6 +74,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val light = MutableStateFlow(Light.SUN)
     val held = MutableStateFlow<Double?>(null)
 
+    /** Rolls whose review reminder was put off with "Not now". Only until the app restarts: the reminder comes back. */
+    val reviewSnoozed = MutableStateFlow<Set<String>>(emptySet())
+
     val pendingImport = MutableStateFlow<Repository.Backup?>(null)
     val busy = MutableStateFlow(false)
     val shareBackupUri = MutableStateFlow<Uri?>(null)

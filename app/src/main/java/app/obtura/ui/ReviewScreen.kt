@@ -30,6 +30,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.obtura.R
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.BorderStroke
+import app.obtura.ui.theme.LocalPrint
+import app.obtura.ui.theme.BoxShape
 import app.obtura.data.AppData
 import app.obtura.data.Frame
 import app.obtura.data.LightSource
@@ -42,12 +46,13 @@ import app.obtura.exposure.Exposure
 /** Reminder for a finished roll: when the photos are back from the lab, review them. */
 @Composable
 fun ReviewReminder(data: AppData, vm: MainViewModel, onOpen: () -> Unit) {
-    val roll = Review.pending(data.rolls) ?: return
+    val snoozed by vm.reviewSnoozed.collectAsState()
+    val roll = Review.pending(data.rolls.filter { it.id !in snoozed }) ?: return
     SectionCard(title = stringResource(R.string.review_reminder_title), icon = Icons.Outlined.Science) {
         Text(stringResource(R.string.review_reminder_text, roll.film.ifBlank { stringResource(R.string.film_unnamed) }, roll.frames.size))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { vm.reviewing.value = roll.id; onOpen() }) { Text(stringResource(R.string.review_start)) }
-            OutlinedButton(onClick = { vm.markReviewed(roll.id) }) { Text(stringResource(R.string.review_skip)) }
+            Button(shape = BoxShape, onClick = { vm.reviewing.value = roll.id; onOpen() }) { Text(stringResource(R.string.review_start)) }
+            OutlinedButton(shape = BoxShape, onClick = { vm.reviewSnoozed.value += roll.id }) { Text(stringResource(R.string.review_skip)) }
         }
     }
 }
@@ -94,10 +99,10 @@ fun ReviewScreen(vm: MainViewModel, data: AppData, roll: Roll, onBack: () -> Uni
                 advice.meterChange?.let { change ->
                     val next = Review.applyChange(data.settings.calibrationEv, change)
                     Hint(stringResource(R.string.review_correction, Exposure.stopsLabel(data.settings.calibrationEv), Exposure.stopsLabel(next)))
-                    Button(onClick = { vm.applyMeterChange(change) }) { Text(stringResource(R.string.review_apply)) }
+                    Button(shape = BoxShape, onClick = { vm.applyMeterChange(change) }) { Text(stringResource(R.string.review_apply)) }
                 }
             }
-            OutlinedButton(onClick = { vm.markReviewed(roll.id); onBack() }) { Text(stringResource(R.string.review_done)) }
+            OutlinedButton(shape = BoxShape, onClick = { vm.markReviewed(roll.id); onBack() }) { Text(stringResource(R.string.review_done)) }
         }
     }
     viewing?.let { id -> PhotoViewer(vm, id) { viewing = null } }
@@ -119,8 +124,8 @@ private fun tipText(t: Tip) = when (t) {
 
 @Composable
 private fun FrameReview(vm: MainViewModel, f: Frame, onPhoto: () -> Unit, onRate: (Result) -> Unit, fixText: String?) {
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.5.dp, LocalPrint.current.ink), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 88) }

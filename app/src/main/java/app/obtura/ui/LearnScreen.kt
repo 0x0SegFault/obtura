@@ -33,6 +33,7 @@ fun LearnScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Hint(stringResource(R.string.learn_intro))
+        Hint(stringResource(R.string.d_drag))
         learnTopics.forEachIndexed { i, t -> TopicCard(t, startOpen = i == 0) }
         Hint(stringResource(R.string.learn_sources))
     }

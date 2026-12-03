@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.obtura.R
+import app.obtura.ui.theme.BoxShape
 import app.obtura.model3d.Part
 
 /** A topic: a title and a body. Bodies use one line per step or fact. */
@@ -105,7 +106,7 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
             cameraTopics.forEach { TopicCard(it) }
             SectionCard(title = stringResource(R.string.g_manual_title), icon = Icons.AutoMirrored.Outlined.MenuBook) {
                 Text(stringResource(R.string.g_manual_text))
-                OutlinedButton(onClick = {
+                OutlinedButton(shape = BoxShape, onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, MANUAL_URL.toUri())) }
                 }) { Text(stringResource(R.string.g_manual_open)) }
                 Hint(MANUAL_URL)
@@ -113,12 +114,12 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
         } else {
             SectionCard(title = body.name) {
                 Text(stringResource(R.string.ga_intro))
-                OutlinedButton(onClick = onCameras) { Text(stringResource(R.string.camera_change)) }
+                OutlinedButton(shape = BoxShape, onClick = onCameras) { Text(stringResource(R.string.camera_change)) }
             }
             generalTopics.forEach { TopicCard(it) }
             SectionCard(title = stringResource(R.string.ga_manual_title), icon = Icons.AutoMirrored.Outlined.MenuBook) {
                 Text(stringResource(R.string.ga_manual_text))
-                OutlinedButton(onClick = {
+                OutlinedButton(shape = BoxShape, onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, MANUALS_URL.toUri())) }
                 }) { Text(stringResource(R.string.g_manual_open)) }
                 Hint(MANUALS_URL)

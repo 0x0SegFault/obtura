@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
@@ -71,6 +72,7 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
     var lockUnavailable by remember { mutableStateOf(false) }
     var reportKind by rememberSaveable { mutableStateOf<Feedback.Kind?>(null) }
     var showMyReports by rememberSaveable { mutableStateOf(false) }
+    var showPermissions by rememberSaveable { mutableStateOf(false) }
     val pending by vm.pendingImport.collectAsState()
     val shareUri by vm.shareBackupUri.collectAsState()
     val shareTitle = stringResource(R.string.backup_share_title)
@@ -115,6 +117,7 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
                 vm.updateSettings { it.copy(secureScreen = on) }
             }
             Hint(stringResource(R.string.privacy_summary))
+            ClickRow(Icons.Outlined.Policy, stringResource(R.string.perms_title), stringResource(R.string.perms_hint)) { showPermissions = true }
         }
 
         SectionCard(title = stringResource(R.string.section_backup)) {
@@ -151,6 +154,7 @@ fun SettingsScreen(vm: MainViewModel, data: AppData, canUseLock: () -> Boolean, 
         }
     }
 
+    if (showPermissions) PermissionsSheet(onDismiss = { showPermissions = false })
     if (chooseBackup) {
         BackupChoiceSheet(
             onFile = { shareBackup = false; chooseBackup = false; askExportPassword = true },

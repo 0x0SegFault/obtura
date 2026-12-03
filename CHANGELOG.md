@@ -8,7 +8,10 @@ First version.
 - Cameras: about twenty film cameras to search, your own cameras, camera files to share, or no camera model.
 - Review after development: a reminder when a roll is finished, a rating for each photo, a better setting for each photo, advice, and a meter correction.
 - 3D model of the IIIf: turn it and tap a part.
-- A diagram for each Learn topic.
+- A diagram for each Learn topic. Most move: drag a slider or slide a finger on the drawing. The shutter is animated.
+- Focus: tap or drag the sharp-zone bar to set the distance.
+- Old print look: paper, ink frames, red and amber.
+- Permissions and data: what Obtura can access, and why (Settings).
 - Anonymous reports and camera requests (form in the browser), or GitHub.
 - Sunny 16 guide when you do not want to use the camera.
 - Speed and aperture for the Leica IIIf (red or black dial) and the Elmar 50 mm f/3.5, with the steps to set both dials.

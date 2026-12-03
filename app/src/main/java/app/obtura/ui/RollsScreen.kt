@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.obtura.R
+import androidx.compose.foundation.BorderStroke
+import app.obtura.ui.theme.LocalPrint
+import app.obtura.ui.theme.BoxShape
 import app.obtura.camera.Gear
 import app.obtura.camera.MeterCamera
 import app.obtura.data.AppData
@@ -94,7 +97,7 @@ fun RollsScreen(vm: MainViewModel, data: AppData) {
             ReviewReminder(data, vm) {}
             SectionCard(title = stringResource(R.string.rolls_title), icon = Icons.Outlined.CameraRoll) {
                 Hint(stringResource(R.string.rolls_intro))
-                Button(onClick = { newRoll = true }) {
+                Button(shape = BoxShape, onClick = { newRoll = true }) {
                     Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.load_roll))
                 }
@@ -109,8 +112,10 @@ fun RollsScreen(vm: MainViewModel, data: AppData) {
 
 @Composable
 private fun RollCard(r: Roll, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
+    val print = LocalPrint.current
+    Surface(onClick = onClick, shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(2.dp, print.ink),
+        modifier = Modifier.fillMaxWidth().inkShadow(print.shadow).padding(end = 5.dp, bottom = 5.dp)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(r.film.ifBlank { stringResource(R.string.film_unnamed) }, style = MaterialTheme.typography.titleMedium)
             Hint(stringResource(R.string.roll_line, r.iso, stringResource(filmKindName(r.kind)), dateText(r.loadedOn)))
@@ -142,7 +147,7 @@ private fun RollDetail(vm: MainViewModel, data: AppData, roll: Roll, onBack: () 
         }
         Hint(stringResource(R.string.roll_compare_hint))
         if (roll.frames.isNotEmpty() && (roll.finished || roll.frames.size >= roll.exposures)) {
-            Button(onClick = { vm.reviewing.value = roll.id }) {
+            Button(shape = BoxShape, onClick = { vm.reviewing.value = roll.id }) {
                 Text(stringResource(if (roll.reviewed) R.string.review_again else R.string.review_start))
             }
         }
@@ -151,10 +156,10 @@ private fun RollDetail(vm: MainViewModel, data: AppData, roll: Roll, onBack: () 
         }
         if (roll.frames.isEmpty()) Hint(stringResource(R.string.no_frames))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { editing = Frame(roll.nextFrame, takenAt = MainViewModel.now()) }) {
+            OutlinedButton(shape = BoxShape, onClick = { editing = Frame(roll.nextFrame, takenAt = MainViewModel.now()) }) {
                 Text(stringResource(R.string.add_frame))
             }
-            OutlinedButton(onClick = { vm.setFinished(roll.id, !roll.finished) }) {
+            OutlinedButton(shape = BoxShape, onClick = { vm.setFinished(roll.id, !roll.finished) }) {
                 Text(stringResource(if (roll.finished) R.string.roll_reopen else R.string.roll_finish))
             }
         }
@@ -193,8 +198,8 @@ internal fun Thumbnail(vm: MainViewModel, id: String?, sizeDp: Int) {
 
 @Composable
 private fun FrameRow(vm: MainViewModel, f: Frame, onClick: () -> Unit, onPhoto: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = onClick, shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 64) }
             Column(Modifier.weight(1f)) {

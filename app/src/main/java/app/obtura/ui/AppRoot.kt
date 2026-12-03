@@ -49,6 +49,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.obtura.LockGate
 import app.obtura.R
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.HorizontalDivider
+import app.obtura.ui.theme.LocalPrint
+import app.obtura.ui.theme.BoxShape
 
 private enum class Tab(val label: Int, val icon: ImageVector) {
     METER(R.string.tab_meter, Icons.Outlined.WbSunny),
@@ -93,20 +99,33 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbar) },
                 topBar = {
-                    if (!overlay) TopAppBar(
-                        title = { Text(stringResource(R.string.app_name)) },
-                        actions = { IconButton(onClick = { settings = true }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) } },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                    )
+                    // Masthead: the name in capitals over a thick and a thin rule, like an old newspaper.
+                    if (!overlay) Column {
+                        TopAppBar(
+                            title = {
+                                Text(stringResource(R.string.app_name).uppercase(), style = MaterialTheme.typography.headlineSmall,
+                                    letterSpacing = 0.12.em)
+                            },
+                            actions = { IconButton(onClick = { settings = true }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) } },
+                            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                        )
+                        val ink = LocalPrint.current.ink
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 3.dp, color = ink)
+                        Spacer(Modifier.height(2.dp))
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 1.dp, color = ink)
+                    }
                 },
                 bottomBar = {
-                    if (!overlay) NavigationBar {
+                    if (!overlay) Column {
+                        HorizontalDivider(thickness = 2.dp, color = LocalPrint.current.ink)
+                        NavigationBar {
                         Tab.entries.forEachIndexed { i, t ->
                             NavigationBarItem(
                                 selected = tab == i, onClick = { tab = i },
                                 icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) },
                             )
                         }
+                    }
                     }
                 },
             ) { pad ->
@@ -136,7 +155,7 @@ private fun Locked(onUnlock: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally) {
         IconBadge(Icons.Outlined.Lock, MaterialTheme.colorScheme.primary, 72.dp)
         Text(stringResource(R.string.locked), style = MaterialTheme.typography.titleLarge)
-        Button(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
+        Button(shape = BoxShape, onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
     }
 }
 
@@ -150,10 +169,10 @@ private fun LoadFailed(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
         Text(stringResource(R.string.load_failed_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.load_failed_text))
-        Button(onClick = { LockGate.skipNextLock(); open.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth()) {
+        Button(shape = BoxShape, onClick = { LockGate.skipNextLock(); open.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.restore_backup))
         }
-        OutlinedButton(onClick = { confirmWipe = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.wipe)) }
+        OutlinedButton(shape = BoxShape, onClick = { confirmWipe = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wipe)) }
     }
     restoreUri?.let { uri ->
         PasswordDialog(stringResource(R.string.restore_backup), confirmTwice = false,

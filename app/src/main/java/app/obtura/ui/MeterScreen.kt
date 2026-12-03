@@ -67,6 +67,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.obtura.LockGate
 import app.obtura.R
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.TextButton
+import app.obtura.ui.theme.BoxShape
 import app.obtura.camera.DialSteps
 import app.obtura.camera.Gear
 import app.obtura.camera.MeterCamera
@@ -95,6 +98,7 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
     var granted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
+    var showPermissions by rememberSaveable { mutableStateOf(false) }
     val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     val camera = remember { MeterCamera(context.applicationContext) }
     val reading by camera.reading.collectAsState()
@@ -122,7 +126,7 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
                 SegmentedButton(
                     selected = source == s,
                     onClick = { vm.source.value = s },
-                    shape = SegmentedButtonDefaults.itemShape(i, Source.entries.size),
+                    shape = SegmentedButtonDefaults.itemShape(i, Source.entries.size, baseShape = BoxShape),
                 ) { Text(stringResource(if (s == Source.CAMERA) R.string.source_camera else R.string.source_sunny)) }
             }
         }
@@ -134,17 +138,19 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
             SectionCard(title = stringResource(R.string.camera_needed_title), icon = Icons.Outlined.CameraAlt) {
                 Text(stringResource(if (cameraFailed) R.string.camera_failed else R.string.camera_needed_text))
                 if (!cameraFailed) {
-                    Button(onClick = { LockGate.skipNextLock(); askCamera.launch(Manifest.permission.CAMERA) }) {
+                    Button(shape = BoxShape, onClick = { LockGate.skipNextLock(); askCamera.launch(Manifest.permission.CAMERA) }) {
                         Text(stringResource(R.string.camera_allow))
                     }
                 }
-                OutlinedButton(onClick = { vm.source.value = Source.SUNNY }) { Text(stringResource(R.string.use_sunny)) }
+                OutlinedButton(shape = BoxShape, onClick = { vm.source.value = Source.SUNNY }) { Text(stringResource(R.string.use_sunny)) }
+                TextButton(onClick = { showPermissions = true }) { Text(stringResource(R.string.perms_title)) }
             }
         }
+        if (showPermissions) PermissionsSheet(onDismiss = { showPermissions = false })
 
         if (source == Source.CAMERA && granted && !cameraFailed) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(onClick = { vm.held.value = if (held == null) liveEv else null }, enabled = held != null || liveEv != null) {
+                FilledTonalButton(shape = BoxShape, onClick = { vm.held.value = if (held == null) liveEv else null }, enabled = held != null || liveEv != null) {
                     Icon(if (held == null) Icons.Outlined.LockOpen else Icons.Outlined.Lock, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp)); Text(stringResource(if (held == null) R.string.hold_reading else R.string.release_reading))
                 }
@@ -170,10 +176,10 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
             SectionCard {
                 if (active == null) {
                     Hint(stringResource(R.string.no_active_roll))
-                    OutlinedButton(onClick = onOpenRolls) { Text(stringResource(R.string.load_roll)) }
+                    OutlinedButton(shape = BoxShape, onClick = onOpenRolls) { Text(stringResource(R.string.load_roll)) }
                 } else {
                     Hint(stringResource(R.string.note_frame_hint, active.nextFrame, active.film))
-                    Button(
+                    Button(shape = BoxShape, 
                         enabled = !saving,
                         onClick = {
                             saving = true
@@ -237,7 +243,7 @@ private fun CameraBox(camera: MeterCamera, ev: Double?, held: Boolean, dim: Bool
         }
         Surface(
             Modifier.align(Alignment.TopStart).padding(10.dp),
-            shape = CircleShape,
+            shape = BoxShape,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
         ) {
             val text = when {

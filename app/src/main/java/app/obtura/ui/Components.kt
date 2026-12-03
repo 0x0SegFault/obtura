@@ -1,6 +1,8 @@
 package app.obtura.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -41,6 +42,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -51,8 +55,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.obtura.R
+import app.obtura.ui.theme.BoxShape
+import app.obtura.ui.theme.LocalPrint
 
-/** Rounded card used for every content block. */
+/**
+ * Card for every content block, in old print style: an ink frame with a hard offset shadow,
+ * and a condensed title in capitals over a ruled line.
+ */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
@@ -60,20 +69,24 @@ fun SectionCard(
     icon: ImageVector? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val print = LocalPrint.current
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        modifier = modifier.fillMaxWidth().inkShadow(print.shadow).padding(end = SHADOW, bottom = SHADOW),
+        shape = BoxShape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shadowElevation = 1.dp,
+        border = BorderStroke(2.dp, print.ink),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (title != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (icon != null) {
-                        IconBadge(icon, MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (icon != null) {
+                            IconBadge(icon, MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(12.dp))
+                        }
+                        Text(title.uppercase(), style = MaterialTheme.typography.titleMedium)
                     }
-                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    HorizontalDivider(thickness = 2.dp, color = print.ink)
                 }
             }
             content()
@@ -81,10 +94,19 @@ fun SectionCard(
     }
 }
 
+private val SHADOW = 5.dp
+
+/** Hard shadow drawn down and right of the element, as in old print layouts. Leaves room with padding after it. */
+fun Modifier.inkShadow(color: Color, offset: Dp = SHADOW): Modifier = drawBehind {
+    val o = offset.toPx()
+    drawRect(color, Offset(o, o), Size(size.width - o, size.height - o))
+}
+
+/** Small square badge with an icon, framed in the accent colour. */
 @Composable
 fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 36.dp) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(tint.copy(alpha = 0.14f)),
+        Modifier.size(size).clip(BoxShape).background(tint.copy(alpha = 0.12f)).border(1.5.dp, tint, BoxShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f))
@@ -96,7 +118,7 @@ fun Hint(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Single-choice row of pill chips. */
+/** Single-choice row of chips: the chosen one is filled, like a stamped box. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChoiceChips(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
@@ -107,15 +129,15 @@ fun ChoiceChips(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
                 selected = selected == i,
                 onClick = { onSelect(i) },
                 label = { Text(label) },
-                shape = CircleShape,
+                shape = BoxShape,
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent.copy(alpha = 0.18f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = accent,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true, selected = selected == i,
-                    borderColor = MaterialTheme.colorScheme.outlineVariant,
-                    selectedBorderColor = accent, selectedBorderWidth = 1.5.dp,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                    selectedBorderColor = LocalPrint.current.ink, selectedBorderWidth = 1.5.dp,
                 ),
             )
         }
@@ -126,11 +148,11 @@ fun ChoiceChips(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 fun Stepper(label: String, canMinus: Boolean, canPlus: Boolean, onMinus: () -> Unit, onPlus: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        FilledTonalIconButton(onClick = onMinus, enabled = canMinus) {
+        FilledTonalIconButton(onClick = onMinus, enabled = canMinus, shape = BoxShape) {
             Icon(Icons.Filled.Remove, stringResource(R.string.decrease))
         }
         Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.widthIn(min = 96.dp), textAlign = TextAlign.Center)
-        FilledTonalIconButton(onClick = onPlus, enabled = canPlus) {
+        FilledTonalIconButton(onClick = onPlus, enabled = canPlus, shape = BoxShape) {
             Icon(Icons.Filled.Add, stringResource(R.string.increase))
         }
     }

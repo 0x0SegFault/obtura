@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.obtura.LockGate
 import app.obtura.R
+import app.obtura.ui.theme.BoxShape
 import app.obtura.camera.Body
 import app.obtura.camera.CameraFiles
 import app.obtura.camera.CameraSearch
@@ -103,7 +104,7 @@ fun CamerasScreen(vm: MainViewModel, data: AppData, onBack: () -> Unit) {
             }
             if (current.custom) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { editing = current to data.lens() }) {
+                    OutlinedButton(shape = BoxShape, onClick = { editing = current to data.lens() }) {
                         Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.camera_edit))
                     }
                     IconButton(onClick = { vm.shareCamera(current) }) { Icon(Icons.Outlined.Share, stringResource(R.string.camera_share)) }
@@ -125,10 +126,10 @@ fun CamerasScreen(vm: MainViewModel, data: AppData, onBack: () -> Unit) {
             singleLine = true,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { editing = newCamera() }) {
+            OutlinedButton(shape = BoxShape, onClick = { editing = newCamera() }) {
                 Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.camera_add))
             }
-            OutlinedButton(onClick = { LockGate.skipNextLock(); import.launch(arrayOf("*/*")) }) {
+            OutlinedButton(shape = BoxShape, onClick = { LockGate.skipNextLock(); import.launch(arrayOf("*/*")) }) {
                 Icon(Icons.Outlined.FileOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.camera_import))
             }
         }
@@ -176,7 +177,7 @@ private fun CameraRow(b: Body, selected: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -196,7 +197,7 @@ private fun LensChips(lenses: List<Lens>, selectedId: String, onSelect: (Lens) -
         lenses.forEach { l ->
             val on = l.id == selectedId
             FilterChip(
-                selected = on, onClick = { onSelect(l) }, label = { Text(l.name) }, shape = CircleShape,
+                selected = on, onClick = { onSelect(l) }, label = { Text(l.name) }, shape = BoxShape,
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
             )
         }
@@ -216,8 +217,8 @@ private fun CameraEditor(body: Body, lens: Lens, onDismiss: () -> Unit, onSave: 
     var format by remember { mutableStateOf(body.format) }
     var lensName by remember { mutableStateOf(lens.name) }
     var focal by remember { mutableStateOf(lens.focalMm.toInt().toString()) }
-    var widest by remember { mutableStateOf(lens.widest) }
-    var smallest by remember { mutableStateOf(SMALLEST.minBy { abs(it - lens.smallest) }) }
+    var widest by remember { mutableDoubleStateOf(lens.widest) }
+    var smallest by remember { mutableDoubleStateOf(SMALLEST.minBy { abs(it - lens.smallest) }) }
     val focalValue = focal.toDoubleOrNull()
     val valid = name.isNotBlank() && speeds.isNotEmpty() && focalValue != null && focalValue in 4.0..2000.0
     val choices = (Gear.SPEED_CHOICES + speeds).distinctBy { it.seconds }.sortedByDescending { it.seconds }
@@ -234,7 +235,7 @@ private fun CameraEditor(body: Body, lens: Lens, onDismiss: () -> Unit, onSave: 
                     choices.forEach { sp ->
                         val on = speeds.any { abs(it.seconds - sp.seconds) < 1e-9 }
                         FilterChip(
-                            selected = on, shape = CircleShape,
+                            selected = on, shape = BoxShape,
                             onClick = {
                                 speeds = if (on) speeds.filter { abs(it.seconds - sp.seconds) > 1e-9 }
                                 else (speeds + sp).sortedBy { it.seconds }
