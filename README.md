@@ -39,6 +39,12 @@ Obtura has no internet access, no account, no ads and no trackers. It works with
 
 Updates install over the previous version and keep your data. Each release includes a `.sha256` file to check the download.
 
+Signing certificate SHA-256 (check it with [AppVerifier](https://github.com/soupslurpr/AppVerifier) or `apksigner verify --print-certs`):
+
+```
+43:EA:6F:8B:CE:3C:1F:EE:23:03:2B:02:25:94:5C:F7:20:4F:F9:7B:84:11:E6:9A:2F:57:AC:FA:0B:D9:A4:A8
+```
+
 ## Features
 
 - **Light meter.** The phone camera measures the light. Tap a point to measure only that spot (a face, the grass, a grey wall). Hold the reading while you set the camera.

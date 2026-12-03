@@ -26,7 +26,7 @@ A tag `vX.Y.Z` starts the [release workflow](../.github/workflows/release.yml). 
 ## Signing key
 
 - The release key is `obtura-release.jks`, alias `obtura`, certificate `CN=Obtura`.
-- SHA-256 of the certificate: set at the first release.
+- SHA-256 of the certificate: `43:EA:6F:8B:CE:3C:1F:EE:23:03:2B:02:25:94:5C:F7:20:4F:F9:7B:84:11:E6:9A:2F:57:AC:FA:0B:D9:A4:A8`
 - `keystore.properties` (git-ignored) holds the passwords for local release builds:
   ```properties
   storeFile=obtura-release.jks
