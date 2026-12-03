@@ -10,7 +10,8 @@ First version.
 - 3D model of the IIIf: turn it and tap a part.
 - A diagram for each Learn topic. Most move: drag a slider or slide a finger on the drawing. The shutter is animated.
 - Focus: tap or drag the sharp-zone bar to set the distance.
-- Old print look: paper, ink frames, red and amber.
+- Newspaper look: masthead with the date and the loaded film, a ticker with tips (tap to stop), paper, ink frames, typewriter notes.
+- Rolls: frames shown as a contact sheet; review results as stamps.
 - Permissions and data: what Obtura can access, and why (Settings).
 - Anonymous reports and camera requests (form in the browser), or GitHub.
 - Sunny 16 guide when you do not want to use the camera.

@@ -87,6 +87,6 @@ JDK 17 and the Android SDK (API 36). See [CONTRIBUTING.md](CONTRIBUTING.md) and 
 
 ## Licence
 
-[EUPL 1.2](LICENSE). The Oswald font is under the [SIL Open Font License](LICENSE-font-Oswald.txt).
+[EUPL 1.2](LICENSE). The Oswald and Courier Prime fonts are under the SIL Open Font License ([Oswald](LICENSE-font-Oswald.txt), [Courier Prime](LICENSE-font-CourierPrime.txt)).
 
 Obtura was made with the help of AI. Leica, Leitz and Elmar are names of their owners. Obtura is not connected to them.

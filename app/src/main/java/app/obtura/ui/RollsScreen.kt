@@ -201,13 +201,14 @@ private fun FrameRow(vm: MainViewModel, f: Frame, onClick: () -> Unit, onPhoto: 
     Surface(onClick = onClick, shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 64) }
+            FilmFrame(f.number) { Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 64) } }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.frame_number, f.number) + " · " +
                     listOfNotNull(f.seconds?.let(Exposure::speedLabel), f.aperture?.let(Exposure::apertureLabel)).joinToString(" · "),
                     style = MaterialTheme.typography.titleSmall)
                 if (f.note.isNotBlank()) Text(f.note, style = MaterialTheme.typography.bodyMedium)
                 if (f.takenAt.isNotBlank()) Hint(dateTimeText(f.takenAt))
+                ResultStamp(f)
             }
         }
     }

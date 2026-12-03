@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import app.obtura.R
 
 // Old print style: newsprint paper, black ink, red and amber, like a 1950s film box or data sheet.
@@ -115,6 +116,12 @@ private fun oswald(weight: Int) = Font(
 /** Condensed titles, like old newspaper headlines. Body text uses the phone's serif font. */
 val Oswald = FontFamily(oswald(400), oswald(500), oswald(600), oswald(700))
 
+/** Typewriter face for hints, notes and the dateline, like a reporter's notes. */
+val Typewriter = FontFamily(
+    Font(R.font.courier_prime, FontWeight.Normal),
+    Font(R.font.courier_prime_bold, FontWeight.Bold),
+)
+
 private val base = Typography()
 
 private fun TextStyle.head(weight: FontWeight, spacing: Double = 0.02) =
@@ -134,7 +141,7 @@ private val AppTypography = Typography(
     titleSmall = base.titleSmall.head(FontWeight.SemiBold, 0.04),
     bodyLarge = base.bodyLarge.body(),
     bodyMedium = base.bodyMedium.body(),
-    bodySmall = base.bodySmall.body(),
+    bodySmall = base.bodySmall.copy(fontFamily = Typewriter, fontSize = 13.sp, lineHeight = 17.sp, letterSpacing = 0.sp),
     labelLarge = base.labelLarge.head(FontWeight.Medium, 0.05),
     labelMedium = base.labelMedium.head(FontWeight.Medium, 0.06),
     labelSmall = base.labelSmall.head(FontWeight.Medium, 0.06),

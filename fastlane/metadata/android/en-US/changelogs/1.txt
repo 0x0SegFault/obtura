@@ -1,1 +1,1 @@
-First version: phone light meter and Sunny 16, settings and dial steps for the Leica IIIf and Elmar 50 mm, depth of field, camera guide, simple physics, and roll notes with a sample photo for each frame. No internet permission.
+First version: phone light meter and Sunny 16, settings and dial steps for the Leica IIIf and about twenty other cameras (or none), a 3D guide of the IIIf, depth of field, moving diagrams of the science, and roll notes with a sample photo for each frame. After development, rate each photo and Obtura tells you what to correct. No internet permission.

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.obtura.R
+import app.obtura.ui.theme.LocalSignal
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.BorderStroke
 import app.obtura.ui.theme.LocalPrint
@@ -57,7 +58,7 @@ fun ReviewReminder(data: AppData, vm: MainViewModel, onOpen: () -> Unit) {
     }
 }
 
-private val RESULTS = listOf(
+internal val RESULTS = listOf(
     Result.GOOD to R.string.result_good,
     Result.TOO_DARK to R.string.result_dark,
     Result.TOO_LIGHT to R.string.result_light,
@@ -128,12 +129,13 @@ private fun FrameReview(vm: MainViewModel, f: Frame, onPhoto: () -> Unit, onRate
         border = BorderStroke(1.5.dp, LocalPrint.current.ink), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 88) }
+                FilmFrame(f.number) { Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 80) } }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.frame_number, f.number) + " · " +
                         listOfNotNull(f.seconds?.let(Exposure::speedLabel), f.aperture?.let(Exposure::apertureLabel)).joinToString(" · "),
                         style = MaterialTheme.typography.titleSmall)
                     if (f.note.isNotBlank()) Text(f.note, style = MaterialTheme.typography.bodyMedium)
+                    ResultStamp(f)
                     Hint(stringResource(when (f.source) {
                         LightSource.METER -> R.string.source_was_meter
                         LightSource.SUNNY -> R.string.source_was_sunny
@@ -145,4 +147,13 @@ private fun FrameReview(vm: MainViewModel, f: Frame, onPhoto: () -> Unit, onRate
             if (fixText != null) Text(fixText, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+/** The rating of a developed photo as a rubber stamp; nothing if not rated. */
+@Composable
+internal fun ResultStamp(f: Frame) {
+    val r = f.result ?: return
+    val label = RESULTS.firstOrNull { it.first == r }?.second ?: return
+    val signal = LocalSignal.current
+    Stamp(stringResource(label), if (r == Result.GOOD) signal.good else signal.bad, Modifier.padding(vertical = 4.dp))
 }

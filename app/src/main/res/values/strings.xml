@@ -468,4 +468,15 @@
     <string name="d_viewfinder">viewfinder</string>
     <string name="d_drag">Many drawings move: drag the slider below them, or slide your finger across the drawing.</string>
     <string name="focus_drag">Tap or drag on the bar to set the distance.</string>
+    <string name="dateline_roll">%1$s · ISO %2$d · frame %3$d of %4$d</string>
+    <string name="dateline_none">No film loaded</string>
+    <string name="ticker_pause">Stop or start the tips</string>
+    <string name="tip1">Sunny 16: in sun, 1/ISO at f/16</string>
+    <string name="tip2">Wind the film before you set the speed</string>
+    <string name="tip3">Meter a middle tone: grass, a grey wall, a face in the shade</string>
+    <string name="tip4">Snow and sand: give 1 to 2 stops more light</string>
+    <string name="tip5">Hand-held: not slower than 1 ÷ focal length</string>
+    <string name="tip6">Negative film: too much light is safer than too little</string>
+    <string name="tip7">A rangefinder does not show the lens cap: take it off</string>
+    <string name="tip8">Note each frame, then compare after development</string>
 </resources>

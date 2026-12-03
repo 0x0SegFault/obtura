@@ -55,6 +55,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.obtura.R
+import kotlin.random.Random
+import app.obtura.ui.theme.Typewriter
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.drawWithCache
 import app.obtura.ui.theme.BoxShape
 import app.obtura.ui.theme.LocalPrint
 
@@ -111,6 +121,49 @@ fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 36.dp) {
     ) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.55f))
     }
+}
+
+/** Faint ink specks on the page, like newsprint. Drawn once per size. */
+fun Modifier.paperGrain(color: Color): Modifier = drawWithCache {
+    val rnd = Random(7)
+    val n = (size.width * size.height / 700f).toInt().coerceAtMost(6000)
+    val points = List(n) { Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height) }
+    onDrawBehind { drawPoints(points, PointMode.Points, color, strokeWidth = 1.7f) }
+}
+
+/**
+ * A frame of 35 mm film around [content]: black base, sprocket holes above and below,
+ * and the frame number printed on the edge in amber, as on a contact sheet.
+ */
+@Composable
+fun FilmFrame(number: Int, content: @Composable () -> Unit) {
+    val hole = MaterialTheme.colorScheme.background
+    Box(
+        Modifier.background(Color(0xFF1A1714)).drawBehind {
+            val w = 5.dp.toPx(); val h = 4.dp.toPx(); val step = 10.dp.toPx(); val m = 3.dp.toPx()
+            var x = step / 2 - w / 2
+            while (x + w < size.width) {
+                drawRoundRect(hole, Offset(x, m), Size(w, h), CornerRadius(1.5f))
+                drawRoundRect(hole, Offset(x, size.height - m - h), Size(w, h), CornerRadius(1.5f))
+                x += step
+            }
+        }.padding(horizontal = 6.dp, vertical = 12.dp),
+    ) {
+        content()
+        Text("▸$number", Modifier.align(Alignment.BottomEnd).offset(y = 11.dp).background(Color(0xFF1A1714)).padding(horizontal = 2.dp),
+            color = Color(0xFFFFB23E),
+            fontFamily = Typewriter, fontWeight = FontWeight.Bold, fontSize = 8.sp, lineHeight = 8.sp)
+    }
+}
+
+/** A rubber stamp: capitals in a frame, slightly turned. */
+@Composable
+fun Stamp(text: String, color: Color, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(),
+        modifier.rotate(-7f).border(2.dp, color, BoxShape).padding(horizontal = 6.dp, vertical = 1.dp),
+        color = color, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 0.1.em,
+    )
 }
 
 @Composable

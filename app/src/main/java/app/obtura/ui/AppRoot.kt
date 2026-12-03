@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.obtura.LockGate
 import app.obtura.R
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
@@ -97,24 +98,10 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
             LaunchedEffect(afterIntroCameras) { if (afterIntroCameras) { cameras = true; afterIntroCameras = false } }
             val overlay = settings || cameras
             Scaffold(
+                modifier = Modifier.paperGrain(LocalPrint.current.ink.copy(alpha = 0.09f)),
                 snackbarHost = { SnackbarHost(snackbar) },
-                topBar = {
-                    // Masthead: the name in capitals over a thick and a thin rule, like an old newspaper.
-                    if (!overlay) Column {
-                        TopAppBar(
-                            title = {
-                                Text(stringResource(R.string.app_name).uppercase(), style = MaterialTheme.typography.headlineSmall,
-                                    letterSpacing = 0.12.em)
-                            },
-                            actions = { IconButton(onClick = { settings = true }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) } },
-                            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                        )
-                        val ink = LocalPrint.current.ink
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 3.dp, color = ink)
-                        Spacer(Modifier.height(2.dp))
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 1.dp, color = ink)
-                    }
-                },
+                topBar = { if (!overlay) Masthead(data) { settings = true } },
+                containerColor = Color.Transparent,
                 bottomBar = {
                     if (!overlay) Column {
                         HorizontalDivider(thickness = 2.dp, color = LocalPrint.current.ink)
@@ -122,7 +109,7 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
                         Tab.entries.forEachIndexed { i, t ->
                             NavigationBarItem(
                                 selected = tab == i, onClick = { tab = i },
-                                icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) },
+                                icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label).uppercase()) },
                             )
                         }
                     }
