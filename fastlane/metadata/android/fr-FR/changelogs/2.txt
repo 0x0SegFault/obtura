@@ -1,0 +1,1 @@
+Retire le bandeau rouge de conseils sous le titre. La ligne de date est plus courte et tient sur les petits écrans.

@@ -1,0 +1,1 @@
+Removes the red tips ticker under the title. The dateline is shorter and now fits on small screens.

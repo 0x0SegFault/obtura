@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Removed the red tips ticker under the title.
+- Shorter dateline: date, film and frame. It fits on small screens.
+
 ## 0.1.0
 
 First version.
