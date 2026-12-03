@@ -136,7 +136,7 @@ fun Modifier.paperGrain(color: Color): Modifier = drawWithCache {
  * and the frame number printed on the edge in amber, as on a contact sheet.
  */
 @Composable
-fun FilmFrame(number: Int, content: @Composable () -> Unit) {
+fun FilmFrame(number: Int?, content: @Composable () -> Unit) {
     val hole = MaterialTheme.colorScheme.background
     Box(
         Modifier.background(Color(0xFF1A1714)).drawBehind {
@@ -150,7 +150,7 @@ fun FilmFrame(number: Int, content: @Composable () -> Unit) {
         }.padding(horizontal = 6.dp, vertical = 12.dp),
     ) {
         content()
-        Text("▸$number", Modifier.align(Alignment.BottomEnd).offset(y = 11.dp).background(Color(0xFF1A1714)).padding(horizontal = 2.dp),
+        if (number != null) Text("▸$number", Modifier.align(Alignment.BottomEnd).offset(y = 11.dp).background(Color(0xFF1A1714)).padding(horizontal = 2.dp),
             color = Color(0xFFFFB23E),
             fontFamily = Typewriter, fontWeight = FontWeight.Bold, fontSize = 8.sp, lineHeight = 8.sp)
     }

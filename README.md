@@ -54,8 +54,9 @@ Signing certificate SHA-256 (check it with [AppVerifier](https://github.com/soup
 - **Review after development.** When a roll is finished, Obtura reminds you. Rate each photo (good, too dark, too light, blurred, out of focus): Obtura shows a better setting for each photo, gives advice, and can set a meter correction.
 - **Focus.** Depth of field, sharp to infinity, and zone focusing for the street, in metres or feet.
 - **Camera guide.** A 3D model of the IIIf: turn it and tap a part to see what it does. What every number means, loading, rewinding, flash and care, from the original Leitz instructions. A general guide for other cameras.
-- **Learn.** Exposure, aperture, shutter, ISO, EV, metering, focal length, depth of field, the rangefinder, film latitude, and how to read your negatives. Each topic has a diagram.
-- **Roll notes.** For each frame: speed, aperture, a note, the time and a sample photo from the phone.
+- **Learn.** Exposure, aperture, shutter, ISO, EV, metering, focal length, depth of field, the rangefinder, film latitude, and how to read your negatives. Each topic has a diagram; most move with a slider.
+- **Roll notes.** For each frame: speed, aperture, a note, the time and a sample photo from the phone. Took photos without the app? Add them later: tap the speed and aperture, "?" when you do not know, or "same as the previous frame".
+- **Scans from the lab.** Import the scans of a developed roll. Obtura puts them in order and pairs each scan with its note, also when a note is missing, the lab added a frame, or the order is reversed. It compares each scan with the phone photo, and you check every pair. It flags scans that look very dark, very light or softer than the rest of the roll. Mark a photo "on purpose" to keep it out of the advice.
 - **Private.** Encrypted storage, app lock, hidden content, encrypted backups.
 
 ## How it works

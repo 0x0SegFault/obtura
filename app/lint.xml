@@ -13,4 +13,6 @@
     <issue id="TypographyDashes" severity="ignore" />
     <!-- "1/2", "1/25" are shutter speeds as photographers write them, not fractions to typeset. -->
     <issue id="TypographyFractions" severity="ignore" />
+    <!-- minSdk 26: the platform ExifInterface reads streams. Obtura reads only the orientation of an imported scan. -->
+    <issue id="ExifInterface" severity="ignore" />
 </lint>

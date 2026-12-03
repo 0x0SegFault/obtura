@@ -9,6 +9,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.obtura.ObturaApp
 import app.obtura.R
+import app.obtura.camera.MeterCamera
+import app.obtura.scan.ScanMatch
+import app.obtura.scan.ScanImages
+import app.obtura.scan.Match
+import app.obtura.data.ScanFlag
 import app.obtura.data.AppData
 import app.obtura.data.Frame
 import app.obtura.data.LightSource
@@ -230,6 +235,70 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun photo(id: String): ByteArray? = repo.photo(id)
 
+    /** Adds [count] frames with no settings: photos taken without noting them in Obtura. */
+    fun addUnnotedFrames(rollId: String, count: Int) = editRoll(rollId, R.string.msg_frames_added) { r ->
+        val first = r.nextFrame
+        r.copy(frames = r.frames + (first until first + count).map { Frame(it) })
+    }
+
+    fun setIntended(rollId: String, number: Int, intended: Boolean) = editRoll(rollId) { r ->
+        r.copy(frames = r.frames.map { if (it.number == number) it.copy(intended = intended) else it })
+    }
+
+    /** Scans read from files, waiting for the user to check which frame each one belongs to. */
+    class PendingScans(
+        val rollId: String,
+        val names: List<String>,
+        val jpegs: List<ByteArray>,
+        val flags: List<List<ScanFlag>>,
+        val match: Match,
+    )
+
+    val pendingScans = MutableStateFlow<PendingScans?>(null)
+
+    /** Reads the chosen scans, puts them in file-name order and pairs them with the frames of the roll. */
+    fun importScans(rollId: String, uris: List<Uri>) = withBusy {
+        val roll = (state.value as? UiState.Ready)?.data?.rolls?.firstOrNull { it.id == rollId } ?: return@withBusy
+        val resolver = getApplication<Application>().contentResolver
+        val read = withContext(Dispatchers.Default) {
+            uris.take(MAX_SCANS)
+                .map { ScanImages.name(resolver, it) to it }
+                .sortedWith(compareBy(ScanImages.naturalOrder) { it.first })
+                .mapNotNull { (name, uri) -> ScanImages.read(resolver, uri)?.let { b -> Triple(name, ScanImages.jpeg(b), ScanImages.grid(b)) } }
+        }
+        if (read.isEmpty()) {
+            say(R.string.msg_scans_unreadable)
+            return@withBusy
+        }
+        val samples = roll.frames.map { f ->
+            f.photo?.let { id -> repo.photo(id) }?.let { MeterCamera.decode(it, 300) }?.let { ScanMatch.signature(ScanImages.grid(it)) }
+        }
+        val match = withContext(Dispatchers.Default) { ScanMatch.match(samples, read.map { ScanMatch.signature(it.third) }) }
+        pendingScans.value = PendingScans(rollId, read.map { it.first }, read.map { it.second }, ScanMatch.flags(read.map { it.third }), match)
+    }
+
+    /**
+     * Saves the scans the user checked. [targets] has, for each scan, a frame number, [NEW_FRAME] or [SKIP_SCAN].
+     * The scans replace the ones imported before for this roll.
+     */
+    fun applyScans(p: PendingScans, targets: List<Int>) {
+        viewModelScope.launch {
+            val ids = targets.mapIndexed { k, t -> if (t != SKIP_SCAN && demo.value == null) runCatching { repo.savePhoto(p.jpegs[k]) }.getOrNull() else null }
+            editRoll(p.rollId, R.string.msg_scans_saved) { r ->
+                val frames = r.frames.associateBy { it.number }.mapValues { it.value.copy(scan = null, scanFlags = emptyList()) }.toMutableMap()
+                var next = r.nextFrame
+                targets.forEachIndexed { k, t ->
+                    when {
+                        t > 0 -> frames[t]?.let { frames[t] = it.copy(scan = ids[k], scanFlags = p.flags[k]) }
+                        t == NEW_FRAME -> { frames[next] = Frame(next, scan = ids[k], scanFlags = p.flags[k]); next++ }
+                    }
+                }
+                r.copy(frames = frames.values.sortedBy { it.number })
+            }
+            pendingScans.value = null
+        }
+    }
+
     private fun editRoll(id: String, @StringRes done: Int? = null, change: (Roll) -> Roll) = edit(done) { d ->
         d.copy(rolls = d.rolls.map { if (it.id == id) change(it) else it })
     }
@@ -316,6 +385,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        const val NEW_FRAME = 0
+        const val SKIP_SCAN = -1
+        private const val MAX_SCANS = 80
         fun backupName() = "obtura-backup-${LocalDate.now()}.obtura"
         fun now(): String = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES).toString()
     }

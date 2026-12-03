@@ -40,12 +40,22 @@ data class Frame(
     val source: LightSource = LightSource.MANUAL,
     /** What the user saw on the developed film. */
     val result: Result? = null,
+    /** Id of the encrypted scan of the developed photo, if imported. */
+    val scan: String? = null,
+    /** Automatic remarks on the scan (suggestions only). */
+    val scanFlags: List<ScanFlag> = emptyList(),
+    /** The effect was wanted (blur, dark mood…): shown, but left out of the advice. */
+    val intended: Boolean = false,
 )
 
 enum class LightSource { METER, SUNNY, MANUAL }
 
 /** How a developed photo looks, rated by the user. */
 enum class Result { GOOD, TOO_DARK, TOO_LIGHT, BLURRY, OUT_OF_FOCUS }
+
+/** Automatic remarks on a scan. Suggestions only: labs correct brightness, and blur can be wanted. */
+@Serializable
+enum class ScanFlag { VERY_DARK, VERY_LIGHT, SOFT }
 
 @Serializable
 data class Roll(

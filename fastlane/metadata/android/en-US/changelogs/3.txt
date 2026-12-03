@@ -1,0 +1,1 @@
+Import the scans of a developed roll: Obtura pairs each scan with its note, also when notes are missing or the order is wrong, and you check each pair. It flags very dark, very light or soft scans. Mark a photo "on purpose" to keep it out of the advice. Add frames you took without the app, with quick choices for speed and aperture.

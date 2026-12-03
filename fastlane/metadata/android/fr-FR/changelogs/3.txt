@@ -1,0 +1,1 @@
+Importez les scans d'une pellicule développée : Obtura associe chaque scan à sa note, même si des notes manquent ou si l'ordre est faux, et vous vérifiez chaque paire. Il signale les scans très sombres, très clairs ou moins nets. Marquez une photo « voulue » pour la garder hors des conseils. Ajoutez les vues prises sans l'appli, avec des choix rapides.

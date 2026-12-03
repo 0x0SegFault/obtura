@@ -14,9 +14,11 @@ Obtura does not collect, send or share any data. It has no internet permission.
 | Android cloud backup | Excluded |
 | Delete your data | Settings → Erase all data, or uninstall the app |
 
-Your data is your rolls, the notes and ratings for each frame, the sample photos you take with Note frame, the cameras you add, and your settings.
+Your data is your rolls, the notes and ratings for each frame, the sample photos you take with Note frame, the scans you import, the cameras you add, and your settings.
 
 Sample photos are small JPEG images (1600 pixels maximum). Obtura makes a new image from the camera picture, so it keeps no metadata: no location, no phone model, no time stamp in the file. Each photo is encrypted like the rest of your data.
+
+Scans: you choose the files with the Android photo or file picker. Obtura reads only the files you choose, and needs no storage permission. It copies each one as a new JPEG (1600 pixels maximum, no metadata) and encrypts it. Your original files are not changed. The comparison with the sample photos happens on the phone.
 
 Backups exist only when you create one. They are encrypted with your password, and you choose where they go.
 

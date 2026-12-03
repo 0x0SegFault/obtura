@@ -85,4 +85,13 @@ class ReviewTest {
         assertEquals(2.0, Review.applyChange(1.8, 2.0 / 3), 1e-9)
         assertEquals(1.0 / 3, Review.applyChange(0.0, 1.0 / 3), 1e-9)
     }
+
+    @Test
+    fun onPurposePhotosAreLeftOutOfTheAdvice() {
+        // Three wanted dark (night mood) photos and one good one: no "more light" advice.
+        val frames = (1..3).map { f(it, Result.TOO_DARK).copy(intended = true) } + f(4, Result.GOOD)
+        val a = Review.advise(frames, 50.0)
+        assertEquals(1, a.rated)
+        assertEquals(null, a.meterChange)
+    }
 }

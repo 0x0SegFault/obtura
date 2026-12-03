@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Scans from the lab: import the scans of a roll. Obtura pairs each scan with its note, finds missing or extra frames and a reversed order, and compares each scan with the phone photo. You check every pair.
+- Remarks on each scan: very dark, very light, or softer than the rest of the roll. Suggestions only.
+- "On purpose": the photo stays, but not in the advice.
+- Frames taken without the app: add several at once, then fill in what you remember. Speed and aperture are now tap choices, with "?" and "same as the previous frame".
+- Fix: the scans and sample photos are kept in backups.
+
 ## 0.1.1
 
 - Removed the red tips ticker under the title.

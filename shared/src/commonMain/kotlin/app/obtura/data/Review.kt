@@ -44,7 +44,7 @@ object Review {
     fun pending(rolls: List<Roll>): Roll? = rolls.firstOrNull { it.finished && !it.reviewed && it.frames.isNotEmpty() }
 
     fun advise(frames: List<Frame>, focalMm: Double): Advice {
-        val rated = frames.filter { it.result != null }
+        val rated = frames.filter { it.result != null && !it.intended }
         val tips = mutableListOf<Tip>()
         var change: Double? = null
 

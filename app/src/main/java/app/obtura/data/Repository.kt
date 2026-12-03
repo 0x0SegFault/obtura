@@ -116,7 +116,7 @@ class Repository(private val store: EncryptedStore, private val scope: Coroutine
     }
 
     suspend fun savePhoto(jpeg: ByteArray): String = withContext(Dispatchers.IO) {
-        EncryptedStore.newPhotoId().also { store.writePhoto(it, jpeg) }
+        EncryptedStore.newPhotoId().also { fresh += it; store.writePhoto(it, jpeg) }
     }
 
     suspend fun photo(id: String): ByteArray? = withContext(Dispatchers.IO) { runCatching { store.readPhoto(id) }.getOrNull() }
@@ -124,11 +124,12 @@ class Repository(private val store: EncryptedStore, private val scope: Coroutine
     suspend fun wipe() = withContext(Dispatchers.IO) {
         mutex.withLock {
             store.wipe()
+            fresh.clear()
             _state.value = LoadState.Ready(AppData())
         }
     }
 
-    /** Password-encrypted zip: data.json and the sample photos. */
+    /** Password-encrypted zip: data.json, the sample photos and the scans. */
     suspend fun exportBackup(password: CharArray): ByteArray = withContext(Dispatchers.IO) {
         val data = (_state.value as? LoadState.Ready)?.data ?: AppData()
         val zip = ByteArrayOutputStream()
@@ -156,12 +157,17 @@ class Repository(private val store: EncryptedStore, private val scope: Coroutine
         }
     }
 
+    /** Sample photos and scans the data points to. */
     private fun usedPhotos(data: AppData): Set<String> =
-        data.rolls.flatMap { r -> r.frames.mapNotNull { it.photo } }.toSet()
+        data.rolls.flatMap { r -> r.frames.flatMap { listOfNotNull(it.photo, it.scan) } }.toSet()
+
+    /** Photos saved in this session but not yet in the data (the save of the frame comes just after). */
+    private val fresh = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
     private fun removeUnusedPhotos(data: AppData) {
         val used = usedPhotos(data)
-        store.photoIds().filter { it !in used }.forEach(store::deletePhoto)
+        fresh.removeAll(used)
+        store.photoIds().filter { it !in used && it !in fresh }.forEach(store::deletePhoto)
     }
 
     class Backup(val data: AppData, val photos: Map<String, ByteArray>)

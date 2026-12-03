@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.obtura.R
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.BorderStroke
 import app.obtura.ui.theme.LocalPrint
 import app.obtura.ui.theme.BoxShape
@@ -129,11 +131,13 @@ private fun RollCard(r: Roll, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RollDetail(vm: MainViewModel, data: AppData, roll: Roll, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<Frame?>(null) }
     var viewing by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var unnoted by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -152,26 +156,30 @@ private fun RollDetail(vm: MainViewModel, data: AppData, roll: Roll, onBack: () 
             }
         }
         roll.frames.forEach { f ->
-            FrameRow(vm, f, onClick = { editing = f }, onPhoto = { f.photo?.let { viewing = it } })
+            FrameRow(vm, f, onClick = { editing = f }, onPhoto = { (f.scan ?: f.photo)?.let { viewing = it } })
         }
         if (roll.frames.isEmpty()) Hint(stringResource(R.string.no_frames))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val left = (roll.exposures + 2 - roll.nextFrame).coerceAtLeast(0)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(shape = BoxShape, onClick = { editing = Frame(roll.nextFrame, takenAt = MainViewModel.now()) }) {
                 Text(stringResource(R.string.add_frame))
             }
+            if (left > 0) OutlinedButton(shape = BoxShape, onClick = { unnoted = true }) { Text(stringResource(R.string.unnoted_button)) }
             OutlinedButton(shape = BoxShape, onClick = { vm.setFinished(roll.id, !roll.finished) }) {
                 Text(stringResource(if (roll.finished) R.string.roll_reopen else R.string.roll_finish))
             }
         }
+        Hint(stringResource(R.string.unnoted_hint))
         TextButton(onClick = { confirmDelete = true }) {
             Icon(Icons.Outlined.Delete, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.roll_delete), color = MaterialTheme.colorScheme.error)
         }
     }
     editing?.let { f ->
-        FrameDialog(f, data, onDismiss = { editing = null }, onDelete = { vm.deleteFrame(roll.id, f.number) }) { vm.saveFrame(roll.id, it) }
+        FrameDialog(f, roll.frames.filter { it.number < f.number }.maxByOrNull { it.number }, data, onDismiss = { editing = null }, onDelete = { vm.deleteFrame(roll.id, f.number) }) { vm.saveFrame(roll.id, it) }
     }
     viewing?.let { id -> PhotoViewer(vm, id) { viewing = null } }
+    if (unnoted) UnnotedDialog((roll.exposures + 2 - roll.nextFrame).coerceAtLeast(1), { unnoted = false }) { vm.addUnnotedFrames(roll.id, it) }
     if (confirmDelete) {
         ConfirmDialog(stringResource(R.string.roll_delete), stringResource(R.string.roll_delete_confirm), stringResource(R.string.delete),
             onConfirm = { vm.deleteRoll(roll.id); onBack() }, onDismiss = { confirmDelete = false })
@@ -201,10 +209,11 @@ private fun FrameRow(vm: MainViewModel, f: Frame, onClick: () -> Unit, onPhoto: 
     Surface(onClick = onClick, shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FilmFrame(f.number) { Box(Modifier.clickable(enabled = f.photo != null, onClick = onPhoto)) { Thumbnail(vm, f.photo, 64) } }
+            FilmFrame(f.number) { Box(Modifier.clickable(enabled = (f.scan ?: f.photo) != null, onClick = onPhoto)) { Thumbnail(vm, f.scan ?: f.photo, 64) } }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.frame_number, f.number) + " · " +
-                    listOfNotNull(f.seconds?.let(Exposure::speedLabel), f.aperture?.let(Exposure::apertureLabel)).joinToString(" · "),
+                    (listOfNotNull(f.seconds?.let(Exposure::speedLabel), f.aperture?.let(Exposure::apertureLabel)).joinToString(" · ")
+                        .ifBlank { stringResource(R.string.frame_not_noted) }),
                     style = MaterialTheme.typography.titleSmall)
                 if (f.note.isNotBlank()) Text(f.note, style = MaterialTheme.typography.bodyMedium)
                 if (f.takenAt.isNotBlank()) Hint(dateTimeText(f.takenAt))
@@ -227,23 +236,38 @@ internal fun PhotoViewer(vm: MainViewModel, id: String, onDismiss: () -> Unit) {
     }
 }
 
+/**
+ * Note or change a frame. Tap the speed and the aperture; "?" when you do not know.
+ * "Same as frame N" copies the previous settings: handy for frames noted after the fact.
+ */
 @Composable
-private fun FrameDialog(frame: Frame, data: AppData, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Frame) -> Unit) {
+private fun FrameDialog(frame: Frame, previous: Frame?, data: AppData, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Frame) -> Unit) {
     val body = data.body()
     val lens = data.lens()
-    val speeds = body.speeds.map { it.seconds }
-    var s by remember { mutableIntStateOf(speeds.indexOfFirst { v -> frame.seconds?.let { kotlin.math.abs(v - it) < 1e-6 } == true }.let { if (it < 0) speeds.indexOfFirst { v -> v >= 1.0 / 125 } else it }) }
-    var a by remember { mutableIntStateOf(lens.apertures.indexOfFirst { v -> frame.aperture?.let { kotlin.math.abs(v - it) < 0.05 } == true }.let { if (it < 0) lens.apertures.indexOf(8.0).coerceAtLeast(0) else it }) }
+    var sec by remember { mutableStateOf(frame.seconds) }
+    var ap by remember { mutableStateOf(frame.aperture) }
+    // A value noted between two marks (a half stop) stays as an extra choice.
+    val speeds = (body.speeds.map { it.seconds } + listOfNotNull(sec)).distinctBy { Math.round(it * 1e6) }.sorted()
+    val apertures = (lens.apertures + listOfNotNull(ap)).distinctBy { Math.round(it * 10) }.sorted()
+    val s = speeds.indexOfFirst { x -> sec != null && kotlin.math.abs(x - sec!!) < 1e-6 }
+    val a = apertures.indexOfFirst { x -> ap != null && kotlin.math.abs(x - ap!!) < 0.05 }
     var note by remember { mutableStateOf(frame.note) }
+    val unknown = stringResource(R.string.unknown_value)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.frame_number, frame.number)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val prev = previous?.takeIf { it.seconds != null || it.aperture != null }
+                if (prev != null) {
+                    OutlinedButton(shape = BoxShape, onClick = { sec = prev.seconds; ap = prev.aperture }) {
+                        Text(stringResource(R.string.same_as_frame, prev.number))
+                    }
+                }
                 Text(stringResource(R.string.label_speed), style = MaterialTheme.typography.labelLarge)
-                Stepper(Exposure.speedLabel(speeds[s]), s > 0, s < speeds.lastIndex, { s-- }, { s++ })
+                ChoiceChips(speeds.map(Exposure::speedLabel) + unknown, if (s < 0) speeds.size else s) { sec = speeds.getOrNull(it) }
                 Text(stringResource(R.string.label_aperture), style = MaterialTheme.typography.labelLarge)
-                ChoiceChips(lens.apertures.map(Exposure::apertureLabel), a) { a = it }
+                ChoiceChips(apertures.map(Exposure::apertureLabel) + unknown, if (a < 0) apertures.size else a) { ap = apertures.getOrNull(it) }
                 OutlinedTextField(note, { note = it.take(500) }, label = { Text(stringResource(R.string.frame_note)) },
                     placeholder = { Text(stringResource(R.string.frame_note_hint)) })
                 if (frame.photo == null) Hint(stringResource(R.string.frame_photo_hint))
@@ -251,7 +275,7 @@ private fun FrameDialog(frame: Frame, data: AppData, onDismiss: () -> Unit, onDe
         },
         confirmButton = {
             TextButton(onClick = {
-                onSave(frame.copy(seconds = speeds[s], aperture = lens.apertures[a], note = note.trim()))
+                onSave(frame.copy(seconds = sec, aperture = ap, note = note.trim()))
                 onDismiss()
             }) { Text(stringResource(R.string.save)) }
         },
@@ -261,6 +285,24 @@ private fun FrameDialog(frame: Frame, data: AppData, onDismiss: () -> Unit, onDe
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
+    )
+}
+
+/** Adds several frames at once, with no settings: photos taken without Obtura. */
+@Composable
+private fun UnnotedDialog(max: Int, onDismiss: () -> Unit, onDone: (Int) -> Unit) {
+    var n by remember { mutableIntStateOf(1) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.unnoted_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.unnoted_text))
+                Stepper(n.toString(), n > 1, n < max, { n-- }, { n++ })
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDone(n); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
