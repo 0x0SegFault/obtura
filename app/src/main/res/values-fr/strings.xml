@@ -467,15 +467,6 @@
     <string name="d_viewfinder">viseur</string>
     <string name="d_drag">Beaucoup de dessins bougent : faites glisser le curseur en dessous, ou glissez le doigt sur le dessin.</string>
     <string name="focus_drag">Touchez ou faites glisser la barre pour choisir la distance.</string>
-    <string name="dateline_roll">%1$s · ISO %2$d · vue %3$d sur %4$d</string>
+    <string name="dateline_roll">%1$s · %2$d/%3$d</string>
     <string name="dateline_none">Pas de pellicule chargée</string>
-    <string name="ticker_pause">Arrêter ou relancer les conseils</string>
-    <string name="tip1">Sunny 16 : au soleil, 1/ISO à f/16</string>
-    <string name="tip2">Armez le film avant de régler la vitesse</string>
-    <string name="tip3">Mesurez un ton moyen : herbe, mur gris, visage à l\'ombre</string>
-    <string name="tip4">Neige et sable : donnez 1 à 2 IL de plus</string>
-    <string name="tip5">À main levée : pas plus lent que 1 ÷ focale</string>
-    <string name="tip6">Film négatif : trop de lumière vaut mieux que pas assez</string>
-    <string name="tip7">Un télémètre ne montre pas le bouchon : retirez-le</string>
-    <string name="tip8">Notez chaque vue, puis comparez après le développement</string>
 </resources>
