@@ -4,7 +4,7 @@
 
 # Obtura
 
-**Light meter, guide and notebook for film cameras, made first for the Leica IIIf. Private, offline, for beginners.**
+**Light meter, guide and notebook for film cameras. Private, offline, for beginners.**
 
 [![Build & test](https://github.com/0x0SegFault/obtura/actions/workflows/build.yml/badge.svg)](https://github.com/0x0SegFault/obtura/actions/workflows/build.yml)
 [![License: EUPL 1.2](https://img.shields.io/badge/license-EUPL--1.2-blue.svg)](LICENSE)
@@ -15,15 +15,15 @@ English · Français
 
 </div>
 
-The Leica IIIf has no light meter. Obtura measures the light with your phone camera and tells you which speed and aperture to set, and how to set them on your camera's dials. For each frame, you save the settings and a sample photo from the phone. When the roll is finished, Obtura reminds you to review it: once the photos are developed, rate each one, and Obtura tells you what to change next time. It also teaches the camera and the simple physics of photography, with diagrams.
+Many film cameras have no light meter, or one that no longer works. Obtura measures the light with your phone camera and tells you which speed and aperture to set, and how to set them on your camera. For each frame, you save the settings and a sample photo from the phone. When the roll is finished, Obtura reminds you to review it, with the lab scans or by hand: rate each photo, and Obtura tells you what to change next time. It also teaches the camera and the simple physics of photography, with diagrams.
 
-Obtura knows the Leica IIIf in detail (3D model, original instructions) and about twenty other film cameras. You can add your own camera, share it as a file, or use Obtura with no camera model at all.
+Obtura knows about twenty film cameras, and the Leica IIIf in detail (3D model, original instructions). You can add your own camera, share it as a file, or use Obtura with no camera model at all.
 
 Obtura has no internet access, no account, no ads and no trackers. It works without Google Play Services. The only permission is the camera.
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_meter.png" width="16%" alt="Meter: phone camera reading, camera and film">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_steps.png" width="16%" alt="Steps to set the IIIf dials">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_steps.png" width="16%" alt="Steps to set the camera">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_camera.png" width="16%" alt="3D model of the IIIf with the top speed dial selected">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_focus.png" width="16%" alt="Depth of field for the Elmar 50 mm">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_review.png" width="16%" alt="Review of a developed roll with a better setting">
@@ -51,9 +51,9 @@ Signing certificate SHA-256 (check it with [AppVerifier](https://github.com/soup
 - **Sunny 16.** No camera? Choose the light (sun, clouds, shade, indoors) and get the same advice.
 - **Settings for your camera.** Speed and aperture that exist on your camera and lens, with the steps to set the dials (both dials on the IIIf). Other pairs for the same light. Priority: balanced, depth or motion.
 - **Cameras.** Search about twenty film cameras (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zenit, FED, Kiev, Rollei, Yashica, Hasselblad), add your own in a minute, share it as a file, or use no camera model. Ask for a camera to be added for everyone, anonymously or with GitHub.
-- **Review after development.** When a roll is finished, Obtura reminds you. Rate each photo (good, too dark, too light, blurred, out of focus): Obtura shows a better setting for each photo, gives advice, and can set a meter correction.
+- **Review after development.** When a roll is finished, Obtura reminds you. Choose: with the lab scans, or by hand. Rate each photo, one per page (good, too dark, too light, blurred, out of focus): Obtura shows a better setting for each photo, gives advice, and can set a meter correction.
 - **Focus.** Depth of field, sharp to infinity, and zone focusing for the street, in metres or feet.
-- **Camera guide.** A 3D model of the IIIf: turn it and tap a part to see what it does. What every number means, loading, rewinding, flash and care, from the original Leitz instructions. A general guide for other cameras.
+- **Camera guide.** Loading, rewinding, what the numbers mean, and care, for any camera. For the Leica IIIf: a 3D model you can turn (tap a part to see what it does) and the original Leitz instructions.
 - **Learn.** Exposure, aperture, shutter, ISO, EV, metering, focal length, depth of field, the rangefinder, film latitude, and how to read your negatives. Each topic has a diagram; most move with a slider.
 - **Roll notes.** For each frame: speed, aperture, a note, the time and a sample photo from the phone. Took photos without the app? Add them later: tap the speed and aperture, "?" when you do not know, or "same as the previous frame".
 - **Scans from the lab.** Import the scans of a developed roll. Obtura puts them in order and pairs each scan with its note, also when a note is missing, the lab added a frame, or the order is reversed. It compares each scan with the phone photo, and you check every pair. It flags scans that look very dark, very light or softer than the rest of the roll. Mark a photo "on purpose" to keep it out of the advice.

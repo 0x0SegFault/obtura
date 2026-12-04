@@ -13,9 +13,6 @@
     <string name="increase">Augmenter</string>
     <string name="decrease">Diminuer</string>
     <string name="settings">Réglages</string>
-    <string name="tab_meter">Posemètre</string>
-    <string name="tab_focus">Netteté</string>
-    <string name="tab_guide">Appareil</string>
     <string name="tab_learn">Apprendre</string>
     <string name="tab_rolls">Pellicules</string>
     <string name="unlock_title">Déverrouiller Obtura</string>
@@ -36,11 +33,9 @@
     <string name="held">bloquée</string>
     <string name="hold_reading">Bloquer</string>
     <string name="release_reading">Libérer</string>
-    <string name="tap_to_meter">Touchez un ton moyen (herbe, mur gris, visage à l\'ombre) pour mesurer ce point.</string>
     <string name="meter_waiting">En attente d\'une mesure. Dirigez le téléphone vers votre sujet.</string>
     <string name="meter_footer">Le posemètre du téléphone mesure la lumière réfléchie, comme les posemètres des années 1950. Correction : %1$s IL (Réglages).</string>
     <string name="sunny_title">Quelle est la lumière ?</string>
-    <string name="sunny_intro">Regardez les ombres au sol. Choisissez la ligne qui correspond à votre sujet.</string>
     <string name="light_snow">Neige ou sable au soleil</string>
     <string name="light_snow_hint">Surfaces blanches très claires. IL 16.</string>
     <string name="light_sun">Plein soleil</string>
@@ -63,8 +58,6 @@
     <string name="light_indoor_home_hint">Lampes, le soir. IL 6.</string>
     <string name="light_night_street">Rue sombre la nuit</string>
     <string name="light_night_street_hint">Seulement des réverbères. IL 5.</string>
-    <string name="film_line">Film : ISO %1$d · %2$s</string>
-    <string name="film_line_hint">Touchez pour changer. Utilisez l\'ISO écrit sur la boîte du film.</string>
     <string name="change_film">Changer de film</string>
     <string name="film_title">Film dans l\'appareil</string>
     <string name="film_iso_hint">L\'ISO est la sensibilité du film, écrite sur la boîte (ancien nom : ASA).</string>
@@ -103,10 +96,7 @@
     <string name="where_are_controls">Où sont ces commandes ?</string>
     <string name="same_light_title">Même lumière, autres choix</string>
     <string name="same_light_hint">Toutes ces paires donnent la même lumière au film. Touchez-en une pour l\'utiliser.</string>
-    <string name="no_active_roll">Chargez une pellicule dans Pellicules pour noter vos vues avec une photo témoin.</string>
     <string name="load_roll">Charger une pellicule</string>
-    <string name="note_frame_hint">Vue %1$d de %2$s : enregistrer ces réglages et une photo témoin du téléphone.</string>
-    <string name="note_frame">Noter la vue %1$d</string>
     <string name="msg_frame_saved">Vue enregistrée</string>
     <string name="focus_title">Profondeur de champ</string>
     <string name="focus_intro">La zone devant et derrière le point de mise au point qui paraît nette. Changez l\'ouverture et la distance pour la voir bouger.</string>
@@ -119,7 +109,7 @@
     <string name="zone_title">Mise au point par zone, pour la rue</string>
     <string name="zone_intro">Réglez la mise au point une fois et photographiez sans le télémètre. Bien pour les photos rapides de personnes.</string>
     <string name="zone_line">%1$s, mise au point à %2$s : net de %3$s à %4$s</string>
-    <string name="focus_footer">Valeurs pour un objectif de %1$d mm et un cercle de confusion de %2$s mm (0,03 mm pour le film 35 mm, la valeur utilisée par Leitz ; 0,05 mm pour le 6 × 6). Pour l\'Elmar, elles concordent avec l\'exemple de la notice du IIIf.</string>
+    <string name="focus_footer">Valeurs pour un objectif de %1$d mm et un cercle de confusion de %2$s mm (0,03 mm pour le film 35 mm, 0,05 mm pour le 6 × 6).</string>
     <string name="rolls_title">Vos pellicules</string>
     <string name="rolls_intro">Notez chaque photo : vitesse, ouverture, une note et une photo témoin du téléphone. Au retour du labo, comparez-les pour apprendre.</string>
     <string name="roll_line">ISO %1$d · %2$s · chargée le %3$s</string>
@@ -185,33 +175,33 @@
     <string name="g_manual_title">La notice d\'origine</string>
     <string name="g_manual_text">La notice Leitz du IIIf (en anglais) se lit gratuitement en ligne, scannée par des collectionneurs. Obtura n\'a pas accès à Internet : le lien ouvre votre navigateur.</string>
     <string name="g_manual_open">Ouvrir la notice dans le navigateur</string>
-    <string name="learn_intro">La physique simple de la photographie, avec le IIIf comme exemple.</string>
-    <string name="learn_sources">Sources : la notice Leitz du IIIf, la table des indices de lumination ANSI, l\'optique des lentilles. La liste complète est dans docs/SOURCES.md, dans le code source.</string>
+    <string name="learn_intro">La physique simple de la photographie, pour tout appareil argentique.</string>
+    <string name="learn_sources">Sources : les notices d\'origine des appareils, la table des indices de lumination ANSI, l\'optique des lentilles. La liste complète est dans docs/SOURCES.md, dans le code source.</string>
     <string name="l_exposure_title">L\'exposition : la bonne quantité de lumière</string>
     <string name="l_exposure_body">Une photo demande la bonne quantité de lumière sur le film. Trois choses la règlent :\n• la vitesse d\'obturation : combien de temps la lumière entre ;\n• l\'ouverture : la taille du trou ;\n• la sensibilité du film (ISO) : combien de lumière le film demande.\nLes photographes comptent la lumière en IL (indices de lumination, ou « stops »). Un IL, c\'est le double ou la moitié de la lumière.\n1/125 à f/8 donne la même lumière que 1/250 à f/5,6 : moitié moins de temps, ouverture deux fois plus grande. Les photos sont différentes (profondeur, mouvement), mais la lumière est la même.</string>
     <string name="l_aperture_title">L\'ouverture et les nombres f</string>
-    <string name="l_aperture_body">L\'ouverture est le trou dans l\'objectif. Son nombre f est : N = focale ÷ diamètre du trou.\nAvec l\'Elmar de 50 mm : f/3,5 donne un trou de 14 mm, f/8 de 6,25 mm, f/16 de 3,1 mm.\nLa lumière qui passe dépend de la surface du trou, donc du carré du diamètre. C\'est pourquoi les nombres augmentent de √2 (environ 1,4) : 4, 5,6, 8, 11, 16, 22. Chaque cran divise la lumière par deux.\nUn nombre plus grand veut dire un trou plus petit, moins de lumière, et plus de profondeur de champ.</string>
+    <string name="l_aperture_body">L\'ouverture est le trou dans l\'objectif. Son nombre f est : N = focale ÷ diamètre du trou.\nAvec un objectif de 50 mm : f/2 donne un trou de 25 mm, f/8 de 6,25 mm, f/16 de 3,1 mm.\nLa lumière qui passe dépend de la surface du trou, donc du carré du diamètre. C\'est pourquoi les nombres augmentent de √2 (environ 1,4) : 4, 5,6, 8, 11, 16, 22. Chaque cran divise la lumière par deux.\nUn nombre plus grand veut dire un trou plus petit, moins de lumière, et plus de profondeur de champ.</string>
     <string name="l_shutter_title">L\'obturateur</string>
-    <string name="l_shutter_body">Le IIIf a un obturateur à rideaux : deux rideaux en tissu juste devant le film.\nAux vitesses lentes, le premier rideau découvre toute l\'image, puis le second la recouvre.\nAux vitesses rapides, le second rideau part avant que le premier ait fini : une fente étroite traverse le film. Chaque point du film reçoit la lumière pendant un temps très court.\nLes vitesses rapides figent le mouvement. Les vitesses lentes montrent le mouvement en flou, et aussi le bougé de votre main.\nRègle à main levée : pas plus lent que 1 ÷ focale. Avec 50 mm : 1/50 ou plus rapide.</string>
+    <string name="l_shutter_body">La plupart des appareils 35 mm ont un obturateur à rideaux : deux rideaux juste devant le film. Certains (Rollei 35, Canonet, Yashica Mat, Hasselblad) ont plutôt un obturateur central dans l\'objectif.\nAux vitesses lentes, le premier rideau découvre toute l\'image, puis le second la recouvre.\nAux vitesses rapides, le second rideau part avant que le premier ait fini : une fente étroite traverse le film. Chaque point du film reçoit la lumière pendant un temps très court.\nLes vitesses rapides figent le mouvement. Les vitesses lentes montrent le mouvement en flou, et aussi le bougé de votre main.\nRègle à main levée : pas plus lent que 1 ÷ focale. Avec 50 mm : 1/50 ou plus rapide.</string>
     <string name="l_iso_title">La sensibilité : ISO, ASA, DIN</string>
-    <string name="l_iso_body">L\'ISO (ancien nom : ASA) indique la sensibilité du film. Un ISO 400 demande la moitié de la lumière d\'un ISO 200 : un IL.\nLes nombres DIN augmentent de 3 par IL : 21 DIN égale ISO 100, 27 DIN égale ISO 400.\nFilm rapide (400 et plus) : plus de grain, bien en faible lumière et pour les vitesses rapides.\nFilm lent (50 à 125) : grain fin, demande plus de lumière.\nL\'aide-mémoire sur le bouton d\'armement ne change rien. Il rappelle seulement quel film est dans l\'appareil.</string>
+    <string name="l_iso_body">L\'ISO (ancien nom : ASA) indique la sensibilité du film. Un ISO 400 demande la moitié de la lumière d\'un ISO 200 : un IL.\nLes nombres DIN augmentent de 3 par IL : 21 DIN égale ISO 100, 27 DIN égale ISO 400.\nFilm rapide (400 et plus) : plus de grain, bien en faible lumière et pour les vitesses rapides.\nFilm lent (50 à 125) : grain fin, demande plus de lumière.\nBeaucoup d\'appareils ont un aide-mémoire de film. Il ne change rien : il rappelle seulement quel film est chargé.</string>
     <string name="l_ev_title">L\'indice de lumination (IL) et Sunny 16</string>
     <string name="l_ev_body">Un indice de lumination (IL, en anglais EV) est un seul nombre pour une quantité de lumière : IL = log₂(N² ÷ t).\nf/16 à 1/125 donne IL 15. f/8 à 1/125 donne IL 13. Chaque IL vaut un cran.\nObtura mesure la lumière en IL pour ISO 100. Puis il trouve les paires vitesse et ouverture de votre appareil qui donnent la bonne lumière pour votre film.\nRègle Sunny 16 : en plein soleil, f/16 à 1/ISO. Avec un film ISO 100 : f/16 à 1/100. Chaque cran plus sombre (voile, nuages, ombre) demande un IL de lumière en plus.</string>
     <string name="l_meter_title">Comment pense un posemètre</string>
     <string name="l_meter_body">L\'appareil photo du téléphone se règle pour que l\'image soit en moyenne d\'un gris moyen. Obtura lit ses réglages (temps, ouverture, ISO) et les convertit en IL.\nUn posemètre ne sait pas ce qu\'il voit. La neige lui paraît trop claire : il donne trop peu de lumière et la neige devient grise. Un chien noir lui fait donner trop de lumière.\n• Touchez un ton moyen pour mesurer ce point seulement : herbe, mur gris, visage à l\'ombre, ciel bleu loin du soleil.\n• Pour la neige ou une plage blanche : donnez 1 à 2 IL de plus que la mesure.\n• Les téléphones diffèrent. Par un jour de soleil, comparez avec Sunny 16, et réglez une correction dans Réglages si besoin.</string>
     <string name="l_focal_title">La focale</string>
-    <string name="l_focal_body">La focale est la distance entre l\'objectif et le film quand la mise au point est à l\'infini. L\'Elmar fait 50 mm.\nSur un film 35 mm (24 × 36 mm), 50 mm donne un angle d\'environ 47° en diagonale. C\'est proche de ce que vous remarquez avec vos yeux : on l\'appelle objectif normal.\nLes focales plus longues (90 mm, 135 mm) montrent moins et grossissent les objets lointains. Les plus courtes (35 mm) montrent plus.\nPour faire le point plus près, l\'objectif s\'éloigne du film. C\'est ce que fait le levier de mise au point. Formule des lentilles minces : 1/f = 1/d + 1/d′.</string>
+    <string name="l_focal_body">La focale est la distance entre l\'objectif et le film quand la mise au point est à l\'infini.\nSur un film 35 mm (24 × 36 mm), 50 mm donne un angle d\'environ 47° en diagonale. C\'est proche de ce que vous remarquez avec vos yeux : on l\'appelle objectif normal. En 6 × 6, l\'objectif normal fait 80 mm.\nLes focales plus longues (90 mm, 135 mm) montrent moins et grossissent les objets lointains. Les plus courtes (35 mm, 28 mm) montrent plus.\nPour faire le point plus près, l\'objectif s\'éloigne du film. Formule des lentilles minces : 1/f = 1/d + 1/d′.</string>
     <string name="l_dof_title">La profondeur de champ</string>
     <string name="l_dof_body">Une seule distance est parfaitement nette. Devant et derrière, chaque point devient un petit disque : le cercle de confusion. Quand ce disque fait moins d\'environ 0,03 mm sur le film, nos yeux le voient net. Cette zone est la profondeur de champ.\n• Une ouverture plus petite (nombre plus grand) donne un cône de lumière plus étroit, donc des disques plus petits et plus de profondeur.\n• Les sujets lointains ont plus de profondeur. Les sujets proches en ont peu.\n• Environ un tiers de la zone est devant le point de mise au point, deux tiers derrière.\nDistance hyperfocale : H = f² ÷ (N × c) + f. Faites le point à H, et tout est net de H/2 à l\'infini. Avec 50 mm à f/11 : H vaut environ 7,6 m, net de 3,8 m à l\'infini.\nL\'onglet Netteté montre la zone pour vos réglages.</string>
     <string name="l_rangefinder_title">Comment marche le télémètre</string>
-    <string name="l_rangefinder_body">Le télémètre mesure la distance par triangulation. Il a deux fenêtres écartées de quelques centimètres, et chacune voit le sujet sous un angle un peu différent.\nUn miroir derrière une fenêtre tourne quand vous tournez le levier de mise au point : l\'objectif pousse un petit levier dans l\'appareil. Quand les deux images se superposent exactement, l\'angle du miroir correspond à la distance du sujet, et l\'objectif est au point à cette distance.\nPlus les fenêtres sont écartées, plus la mise au point est précise. Un télémètre est précis aux grandes ouvertures, là où la profondeur de champ est faible.</string>
+    <string name="l_rangefinder_body">Un appareil à télémètre mesure la distance par triangulation. Il a deux fenêtres écartées de quelques centimètres, et chacune voit le sujet sous un angle un peu différent.\nUn miroir derrière une fenêtre tourne quand vous tournez la bague ou le levier de mise au point. Quand les deux images se superposent exactement, l\'angle du miroir correspond à la distance du sujet, et l\'objectif est au point à cette distance.\nPlus les fenêtres sont écartées, plus la mise au point est précise. Un télémètre est précis aux grandes ouvertures, là où la profondeur de champ est faible.\nUn reflex (Pentax K1000, Nikon F…) marche autrement : vous voyez à travers l\'objectif et faites le point sur un verre dépoli jusqu\'à ce que l\'image soit nette.</string>
     <string name="l_film_title">La latitude du film et les poses longues</string>
     <string name="l_film_body">Le film négatif (couleur ou noir et blanc) accepte 2 à 3 IL de lumière en trop, mais peu de lumière en moins. Dans le doute, donnez plus de lumière.\nLa diapositive n\'accepte qu\'environ un demi-IL. Mesurez avec soin. Dans le doute, donnez moins de lumière.\nÀ partir d\'une seconde, le film demande plus de temps que le posemètre ne l\'indique (défaut de réciprocité). Lisez la fiche technique de votre film.\nGardez le film au frais et au sec. Faites-le développer peu après la fin de la pellicule.</string>
     <string name="l_compare_title">Apprendre de vos négatifs</string>
     <string name="l_compare_body">À chaque photo, utilisez Noter la vue sur l\'écran du posemètre. Obtura enregistre la vitesse, l\'ouverture, l\'heure et une photo témoin du téléphone.\nAu retour du labo, comparez chaque photo avec sa note :\n• Sur le négatif : mince (presque transparent) veut dire trop peu de lumière. Très dense (sombre) veut dire trop de lumière. Sur un tirage ou un scan, c\'est l\'inverse : une photo sombre a eu trop peu de lumière.\n• Flou sur toute la photo : la vitesse était trop lente. Flou seulement par endroits : vérifiez la mise au point et la profondeur de champ.\n• Si toutes les photos sont trop claires ou trop sombres, réglez une correction du posemètre dans Réglages.\nC\'est la façon la plus rapide d\'apprendre.</string>
     <string name="intro_page">%1$d / %2$d</string>
     <string name="intro1_title">Obtura : votre posemètre et votre guide</string>
-    <string name="intro1_body">Fait d\'abord pour le Leica IIIf, qui n\'a pas de posemètre, et pour tout appareil argentique. Obtura mesure la lumière avec l\'appareil photo du téléphone et vous dit quelle vitesse et quelle ouverture régler, et comment les régler sur vos cadrans.</string>
+    <string name="intro1_body">Pour les appareils argentiques sans posemètre, ou avec un posemètre qui ne marche plus. Obtura mesure la lumière avec l\'appareil photo du téléphone et vous dit quelle vitesse et quelle ouverture régler, et comment les régler.</string>
     <string name="intro2_title">Pas d\'appareil photo ? Sunny 16</string>
     <string name="intro2_body">Choisissez la lumière (soleil, nuages, ombre, intérieur) et Obtura donne le même conseil. Cela marche même si l\'appareil photo du téléphone n\'est pas autorisé.</string>
     <string name="intro3_title">Notez chaque vue</string>
@@ -317,7 +307,7 @@
     <string name="step_set_speed">Tournez le cadran des vitesses sur %1$s (%2$s).</string>
     <string name="general_guide">Guide général des appareils argentiques</string>
     <string name="g_map3d_intro">Faites glisser pour tourner l\'appareil. Touchez une pièce, ou une ligne de la liste, pour voir où elle est.</string>
-    <string name="ga_intro">Le guide détaillé et le modèle 3D sont pour le Leica IIIf. Pour cet appareil, voici des conseils valables pour la plupart des appareils argentiques.</string>
+    <string name="ga_intro">Des conseils valables pour la plupart des appareils argentiques. Vous voulez un guide détaillé pour votre appareil ? Demandez-le dans les Réglages.</string>
     <string name="ga_drill_title">Chaque photo, étape par étape</string>
     <string name="ga_drill_body">1. Retirez le bouchon d\'objectif (sur un télémètre ou un appareil à viseur, vous ne le voyez pas).\n2. Avancez le film à la vue suivante.\n3. Réglez l\'ouverture sur la bague de l\'objectif.\n4. Réglez la vitesse sur le cadran.\n5. Cadrez et faites la mise au point.\n6. Appuyez doucement sur le déclencheur. Sans à-coup.\n• Approchez-vous : remplissez le cadre avec votre sujet.</string>
     <string name="ga_dials_title">Ce que veulent dire les chiffres</string>
@@ -399,13 +389,10 @@
     <string name="body_none">Aucun modèle</string>
     <string name="intro_known">Obtura connaît ces appareils : %1$s. Vous pouvez ajouter le vôtre, ou demander son ajout.</string>
     <string name="intro_no_model">Aucun modèle : Obtura utilise les vitesses habituelles (1 s à 1/1000) et les ouvertures courantes. Tout le reste marche : posemètre, notes, bilan, guides et science.</string>
-    <string name="review_reminder_title">Vos photos sont développées ?</string>
-    <string name="review_reminder_text">%1$s est terminée. Vues notées : %2$d. Au retour du labo, comparez chaque photo avec ses réglages : Obtura vous dit quoi changer.</string>
     <string name="review_start">Faire le bilan des photos</string>
     <string name="review_again">Refaire le bilan</string>
     <string name="review_skip">Plus tard</string>
     <string name="review_title">Bilan de la pellicule</string>
-    <string name="review_intro">Regardez chaque photo développée (tirage, scan ou négatif). Touchez ce que vous voyez. Touchez de nouveau pour effacer.</string>
     <string name="result_good">Bonne</string>
     <string name="result_dark">Trop sombre</string>
     <string name="result_light">Trop claire</string>
@@ -467,8 +454,6 @@
     <string name="d_viewfinder">viseur</string>
     <string name="d_drag">Beaucoup de dessins bougent : faites glisser le curseur en dessous, ou glissez le doigt sur le dessin.</string>
     <string name="focus_drag">Touchez ou faites glisser la barre pour choisir la distance.</string>
-    <string name="dateline_roll">%1$s · %2$d/%3$d</string>
-    <string name="dateline_none">Pas de pellicule chargée</string>
     <string name="msg_frames_added">Vues ajoutées</string>
     <string name="msg_scans_unreadable">Obtura n\'a pas pu lire ces fichiers. Utilisez des images JPEG ou PNG.</string>
     <string name="msg_scans_saved">Scans enregistrés</string>
@@ -491,8 +476,6 @@
     <string name="scans_new_frame">Nouvelle vue (sans note)</string>
     <string name="scans_skip">Pas une photo : laisser de côté</string>
     <string name="scans_save">Enregistrer les paires</string>
-    <string name="scans_label_scan">scan</string>
-    <string name="scans_label_phone">téléphone</string>
     <string name="scans_flags">Obtura voit : %1$s Seulement un indice : les labos corrigent la luminosité, et le flou peut être voulu.</string>
     <string name="scan_flag_dark">très sombre.</string>
     <string name="scan_flag_light">très clair.</string>
@@ -506,4 +489,39 @@
     <string name="unnoted_text">Combien de photos avez-vous prises sans Obtura ? Elles sont ajoutées après la dernière vue. Touchez-en une plus tard pour ajouter ce dont vous vous souvenez.</string>
     <string name="unnoted_button">Vues non notées</string>
     <string name="unnoted_hint">Des photos prises sans Obtura ? Ajoutez-les avec « Vues non notées » pour garder les bons numéros, puis complétez ce dont vous vous souvenez.</string>
+    <string name="step_focus_any">Faites la mise au point, cadrez, puis appuyez doucement sur le déclencheur.</string>
+    <string name="step_cap">Retirez le bouchon d\'objectif.</string>
+    <string name="tab_shoot">Prise de vue</string>
+    <string name="page_exposure">Exposition</string>
+    <string name="page_focus">Netteté</string>
+    <string name="page_my_camera">Mon appareil</string>
+    <string name="page_science">Science</string>
+    <string name="splash_tagline">Posemètre et carnet pour l\'argentique</string>
+    <string name="load_roll_to_note">Chargez une pellicule pour noter vos vues</string>
+    <string name="note_frame_of">Noter la vue %1$d sur %2$d</string>
+    <string name="tap_to_meter_short">Touchez un ton moyen pour le mesurer</string>
+    <string name="review_step">Étape %1$d</string>
+    <string name="review_choose_title">Comment voulez-vous faire le bilan de cette pellicule ?</string>
+    <string name="review_with_scans">Avec les scans du labo</string>
+    <string name="review_with_scans_text">Vous avez les photos en fichiers. Obtura les associe à vos notes et les vérifie, puis vous notez chaque photo avec son scan.</string>
+    <string name="review_by_hand">À la main</string>
+    <string name="review_by_hand_text">Vous regardez les tirages ou les négatifs, et notez chaque photo d\'après sa note.</string>
+    <string name="review_choose_hint">Les deux finissent pareil : vous notez chaque photo, et Obtura vous dit quoi changer la prochaine fois. Vous pourrez ajouter les scans plus tard.</string>
+    <string name="scans_files_hint">Depuis les fichiers garde les noms des fichiers du labo : l\'ordre est plus sûr. Depuis les photos montre seulement les images déjà sur ce téléphone.</string>
+    <string name="scans_keep">Garder les scans déjà importés</string>
+    <string name="scans_skip_step">Pas de scans : noter à la main</string>
+    <string name="scans_import_again">Importer à nouveau les scans</string>
+    <string name="review_photo_of">Photo %1$d sur %2$d</string>
+    <string name="review_scan_and_phone">En grand : le scan. En petit : la photo du téléphone. Touchez pour agrandir.</string>
+    <string name="review_how_is_it">Comment est cette photo ?</string>
+    <string name="previous">Précédente</string>
+    <string name="review_see_advice">Voir les conseils</string>
+    <string name="review_sheet">Planche contact</string>
+    <string name="review_sheet_hint">Touchez une vue pour changer sa note.</string>
+    <string name="review_not_rated">non notée</string>
+    <string name="g_dial_red">Votre version : cadran rouge. Les chiffres de flash (0 à 20) sur la bague sous la molette du dessus sont rouges. La bague est rouge sur le modèle. Le boîtier est chromé dans les deux versions.</string>
+    <string name="g_dial_black">Votre version : cadran noir. Les chiffres de flash (0 à 20) sur la bague sous la molette du dessus sont noirs. Le boîtier est chromé dans les deux versions.</string>
+    <string name="tip_no_pattern">Pas de tendance nette : certaines photos vont bien, d\'autres non. Regardez le changement montré sous chaque photo.</string>
+    <string name="review_banner_title">%1$s est terminée</string>
+    <string name="review_banner_text">Photos revenues du labo ? Touchez pour faire le bilan.</string>
 </resources>

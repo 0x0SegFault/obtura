@@ -34,6 +34,8 @@ enum class Tip {
     MORE_LIGHT,
     LESS_LIGHT,
     ALL_GOOD,
+    /** Some photos have problems, but no clear pattern: look at the change shown for each photo. */
+    NO_PATTERN,
 }
 
 /** One frame's change for next time: same light, one stop more (or less). */
@@ -80,7 +82,7 @@ object Review {
             tips += if (unsharp.all { (it.aperture ?: 99.0) <= 5.6 }) Tip.FOCUS_WIDE else Tip.FOCUS_CHECK
         }
         val good = rated.count { it.result == Result.GOOD }
-        if (rated.isNotEmpty() && tips.isEmpty() && good * 4 >= rated.size * 3) tips += Tip.ALL_GOOD
+        if (rated.isNotEmpty() && tips.isEmpty()) tips += if (good * 4 >= rated.size * 3) Tip.ALL_GOOD else Tip.NO_PATTERN
         return Advice(change, tips.distinct(), rated.size, good)
     }
 

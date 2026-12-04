@@ -1,0 +1,1 @@
+New layout with more room: three tabs (Shoot, Rolls, Learn), a slim header and bar, and an opening animation. The result and "Note frame" now show right under the camera view. The roll review goes step by step: with the lab scans or by hand, then one photo per page. Obtura is now general: no Leica text unless you choose a Leica.

@@ -93,7 +93,8 @@ class CatalogTest {
         val back = AppDataJson.decode(AppDataJson.encode(data))
         assertEquals(file.body, back.body())
         assertEquals(file.lenses[0], back.lens())
-        // Version 0.1.0 files have no cameras: they still load, with the IIIf.
-        assertEquals("iiif_red", AppDataJson.decode("""{"settings":{}}""".encodeToByteArray()).body().id)
+        // Saved data always holds the chosen camera; with none, Obtura uses no camera model.
+        assertEquals("any_1000", AppDataJson.decode("""{"settings":{}}""".encodeToByteArray()).body().id)
+        assertEquals("iiif_red", AppDataJson.decode("""{"settings":{"bodyId":"iiif_red"}}""".encodeToByteArray()).body().id)
     }
 }

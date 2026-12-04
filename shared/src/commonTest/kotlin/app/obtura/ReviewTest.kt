@@ -94,4 +94,11 @@ class ReviewTest {
         assertEquals(1, a.rated)
         assertEquals(null, a.meterChange)
     }
+
+    @Test
+    fun halfDarkWithoutPatternPointsToEachPhoto() {
+        val frames = listOf(f(1, Result.GOOD), f(2, Result.TOO_DARK, src = LightSource.MANUAL),
+            f(3, Result.TOO_DARK, src = LightSource.MANUAL), f(4, Result.GOOD, src = LightSource.MANUAL))
+        assertEquals(listOf(Tip.NO_PATTERN), Review.advise(frames, 50.0).tips)
+    }
 }

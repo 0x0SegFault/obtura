@@ -1,19 +1,18 @@
-Obtura vous aide à faire de bonnes photos avec un appareil argentique, même si vous débutez. Fait d'abord pour le Leica IIIf, il connaît une vingtaine d'appareils, et marche avec n'importe quel appareil, ou sans.
+Obtura vous aide à faire de bonnes photos avec un appareil argentique, même si vous débutez. Il connaît une vingtaine d'appareils, et marche avec n'importe quel appareil, ou sans.
 
 <b>Posemètre</b>
-Le IIIf n'a pas de posemètre. Obtura mesure la lumière avec l'appareil photo du téléphone. Touchez un point pour mesurer seulement cet endroit. Obtura donne la vitesse et l'ouverture pour votre film, et les étapes pour régler les deux cadrans de vitesse. Pas d'appareil photo ? Utilisez le guide Sunny 16 : choisissez la lumière, recevez le même conseil.
-
-<b>Apprendre l'appareil</b>
-• Où est chaque commande, sur un modèle 3D du IIIf que vous pouvez tourner.
-• Ce que veut dire chaque chiffre des cadrans et de l'objectif.
-• Chargement, rembobinage, flash et entretien, d'après la notice Leitz d'origine.
-• La physique simple, avec un schéma par sujet : ouverture, obturateur, ISO, indice de lumination, mesure de la lumière, focale, profondeur de champ, télémètre.
+Beaucoup d'appareils argentiques n'ont pas de posemètre, ou un posemètre qui ne marche plus. Obtura mesure la lumière avec l'appareil photo du téléphone. Touchez un point pour mesurer seulement cet endroit. Obtura donne la vitesse et l'ouverture pour votre film, et les étapes pour les régler sur votre appareil. Pas d'accès à l'appareil photo ? Utilisez le guide Sunny 16 : choisissez la lumière, recevez le même conseil.
 
 <b>Netteté</b>
-Profondeur de champ pour l'Elmar 50 mm, net jusqu'à l'infini, et mise au point par zone pour la rue.
+Profondeur de champ pour votre objectif, net jusqu'à l'infini, et mise au point par zone pour la rue.
 
 <b>Notez chaque vue, puis faites le bilan</b>
-Enregistrez la vitesse, l'ouverture, une note et une photo témoin du téléphone pour chaque vue. Quand la pellicule est terminée, Obtura vous le rappelle. Une fois les photos développées, notez chacune : Obtura montre un meilleur réglage pour chaque photo, donne des conseils, et peut régler une correction du posemètre.
+Enregistrez la vitesse, l'ouverture, une note et une photo témoin du téléphone pour chaque vue. Ajoutez plus tard les vues prises sans l'appli. Quand la pellicule est terminée, Obtura vous le rappelle. Faites le bilan avec les scans du labo ou à la main : notez chaque photo, et Obtura vous dit quoi changer la prochaine fois. Il associe les scans à vos notes, même si des vues manquent ou sont dans le désordre.
+
+<b>Apprendre</b>
+• La physique simple avec des schémas animés : ouverture, obturateur, ISO, indice de lumination, mesure de la lumière, focale, profondeur de champ, télémètre.
+• Chargement, rembobinage, ce que veulent dire les chiffres, et entretien.
+• Pour le Leica IIIf : un modèle 3D que vous pouvez tourner, et la notice d'origine.
 
 <b>Appareils</b>
 Cherchez parmi une vingtaine d'appareils (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zenit, FED, Kiev, Rollei, Yashica, Hasselblad), ajoutez le vôtre, partagez-le en fichier, ou demandez son ajout : anonymement, ou avec GitHub.
@@ -21,7 +20,7 @@ Cherchez parmi une vingtaine d'appareils (Leica, Pentax, Canon, Nikon, Olympus, 
 <b>Privé</b>
 • Pas d'autorisation Internet, pas de compte, pas de publicité, pas de pisteur.
 • La seule autorisation est l'appareil photo, utilisé seulement quand le posemètre est ouvert.
-• Notes et photos témoins chiffrées sur votre téléphone. Verrouillage et sauvegardes chiffrées.
+• Notes, photos témoins et scans chiffrés sur votre téléphone. Verrouillage et sauvegardes chiffrées.
 • Fonctionne sans les services Google.
 
 Logiciel libre (EUPL 1.2). Fait avec l'aide de l'IA. Leica, Leitz et Elmar sont des noms de leurs propriétaires ; Obtura n'a pas de lien avec eux.

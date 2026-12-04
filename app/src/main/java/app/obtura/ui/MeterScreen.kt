@@ -34,9 +34,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +64,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.obtura.LockGate
 import app.obtura.R
+import app.obtura.ui.theme.LocalPrint
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.TextButton
 import app.obtura.ui.theme.BoxShape
@@ -116,23 +120,24 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
     LaunchedEffect(source, light, held == null) { chosenSpeed = null }
 
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CrashBanner()
         ReviewReminder(data, vm, onReview)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            Source.entries.forEachIndexed { i, s ->
-                SegmentedButton(
-                    selected = source == s,
-                    onClick = { vm.source.value = s },
-                    shape = SegmentedButtonDefaults.itemShape(i, Source.entries.size, baseShape = BoxShape),
-                ) { Text(stringResource(if (s == Source.CAMERA) R.string.source_camera else R.string.source_sunny)) }
-            }
+        // What is in your hands: camera and film. Tap to change.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ContextChip(Icons.Outlined.CameraAlt, body.name.substringBefore(":"), lens.name, stringResource(R.string.camera_change),
+                Modifier.weight(1.3f), onOpenCameras)
+            ContextChip(Icons.Outlined.Tune, "ISO ${settings.iso}", stringResource(filmKindName(settings.filmKind)), stringResource(R.string.change_film),
+                Modifier.weight(1f)) { filmDialog = true }
         }
 
+        val toggleSource = { vm.source.value = if (source == Source.CAMERA) Source.SUNNY else Source.CAMERA }
         if (granted && !cameraFailed) {
-            CameraBox(camera, ev = liveEv, held = held != null && source == Source.CAMERA, dim = source == Source.SUNNY,
+            CameraBox(camera, ev = liveEv, held = held != null && source == Source.CAMERA, sunny = source == Source.SUNNY,
+                onSource = toggleSource,
+                onHold = { vm.held.value = if (held == null) liveEv else null }, canHold = held != null || liveEv != null,
                 onError = { cameraFailed = true })
         } else if (source == Source.CAMERA) {
             SectionCard(title = stringResource(R.string.camera_needed_title), icon = Icons.Outlined.CameraAlt) {
@@ -147,40 +152,23 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
             }
         }
         if (showPermissions) PermissionsSheet(onDismiss = { showPermissions = false })
-
-        if (source == Source.CAMERA && granted && !cameraFailed) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(shape = BoxShape, onClick = { vm.held.value = if (held == null) liveEv else null }, enabled = held != null || liveEv != null) {
-                    Icon(if (held == null) Icons.Outlined.LockOpen else Icons.Outlined.Lock, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp)); Text(stringResource(if (held == null) R.string.hold_reading else R.string.release_reading))
-                }
-                Hint(stringResource(R.string.tap_to_meter), Modifier.weight(1f))
-            }
-        }
-        if (source == Source.SUNNY) SunnyPicker(light) { vm.light.value = it }
-
-        CameraLine(body.name, lens.name, onOpenCameras)
-        FilmLine(settings.iso, settings.filmKind) { filmDialog = true }
+        if (source == Source.SUNNY) SunnyPicker(light, showPhone = !(granted && !cameraFailed), onPhone = toggleSource) { vm.light.value = it }
 
         if (ev == null) {
             SectionCard { Hint(stringResource(R.string.meter_waiting)) }
         } else {
             val suggestion = Exposure.suggest(ev, settings.iso, body, lens, settings.filmKind, settings.priority)
             val shown = chosenSpeed?.let { s -> suggestion.all.firstOrNull { it.speed.seconds == s } } ?: suggestion.best
-            ResultCard(shown, if (shown == suggestion.best) suggestion.warning else warningFor(shown, lens.focalMm), settings.filmKind, ev)
-            PriorityChips(settings.priority) { p -> chosenSpeed = null; vm.updateSettings { it.copy(priority = p) } }
-            StepsCard(shown, body, lens.focalMm, lens.collapsible, onOpenGuide)
-            AlternativesCard(suggestion.all, shown) { chosenSpeed = it.speed.seconds }
-
             val active = data.rolls.firstOrNull { !it.finished }
-            SectionCard {
+            ResultCard(shown, if (shown == suggestion.best) suggestion.warning else warningFor(shown, lens.focalMm), settings.filmKind, ev) {
                 if (active == null) {
-                    Hint(stringResource(R.string.no_active_roll))
-                    OutlinedButton(shape = BoxShape, onClick = onOpenRolls) { Text(stringResource(R.string.load_roll)) }
+                    OutlinedButton(shape = BoxShape, onClick = onOpenRolls, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.load_roll_to_note))
+                    }
                 } else {
-                    Hint(stringResource(R.string.note_frame_hint, active.nextFrame, active.film))
-                    Button(shape = BoxShape, 
+                    Button(shape = BoxShape,
                         enabled = !saving,
+                        modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             saving = true
                             scope.launch {
@@ -192,10 +180,13 @@ fun MeterScreen(vm: MainViewModel, data: AppData, onOpenRolls: () -> Unit, onOpe
                         },
                     ) {
                         Icon(Icons.Outlined.CameraAlt, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.note_frame, active.nextFrame))
+                        Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.note_frame_of, active.nextFrame, active.exposures))
                     }
                 }
             }
+            PriorityChips(settings.priority) { p -> chosenSpeed = null; vm.updateSettings { it.copy(priority = p) } }
+            StepsCard(shown, body, lens.focalMm, lens.collapsible, onOpenGuide)
+            AlternativesCard(suggestion.all, shown) { chosenSpeed = it.speed.seconds }
         }
         Hint(stringResource(R.string.meter_footer, Exposure.stopsLabel(settings.calibrationEv)))
     }
@@ -214,8 +205,15 @@ private fun warningFor(s: Setting, focal: Double): Warning? = when {
     else -> null
 }
 
+/**
+ * The phone camera view, 3:2. On it: the light level (top left), the switch to Sunny 16 (top right)
+ * and Hold (bottom right). With Sunny 16 the view is smaller: the camera then only takes the sample photo.
+ */
 @Composable
-private fun CameraBox(camera: MeterCamera, ev: Double?, held: Boolean, dim: Boolean, onError: () -> Unit) {
+private fun CameraBox(
+    camera: MeterCamera, ev: Double?, held: Boolean, sunny: Boolean,
+    onSource: () -> Unit, onHold: () -> Unit, canHold: Boolean, onError: () -> Unit,
+) {
     val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
     val view = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
@@ -226,56 +224,84 @@ private fun CameraBox(camera: MeterCamera, ev: Double?, held: Boolean, dim: Bool
     }
     val density = LocalDensity.current
     val desc = stringResource(R.string.camera_view_desc)
+    val ratio = if (sunny) 3f else 3f / 2f
+    val scrim = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
     Box(
-        Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.large)
+        Modifier.fillMaxWidth().aspectRatio(ratio).clip(MaterialTheme.shapes.small)
+            .border(2.dp, LocalPrint.current.ink, MaterialTheme.shapes.small)
             .semantics { contentDescription = desc }
-            .pointerInput(Unit) {
-                detectTapGestures { p -> tap = p; camera.meterAt(view, p.x, p.y) }
+            .pointerInput(sunny) {
+                if (!sunny) detectTapGestures { p -> tap = p; camera.meterAt(view, p.x, p.y) }
             },
     ) {
-        AndroidView(factory = { view }, modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f))
-        tap?.let { p ->
+        AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        tap?.takeIf { !sunny }?.let { p ->
             val r = 28.dp
             with(density) {
                 Box(Modifier.offset(x = p.x.toDp() - r, y = p.y.toDp() - r).size(r * 2)
                     .border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), CircleShape))
             }
         }
-        Surface(
-            Modifier.align(Alignment.TopStart).padding(10.dp),
-            shape = BoxShape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-        ) {
+        Surface(Modifier.align(Alignment.TopStart).padding(8.dp), shape = BoxShape, color = scrim) {
             val text = when {
-                dim -> stringResource(R.string.camera_sample_only)
+                sunny -> stringResource(R.string.camera_sample_only)
                 ev == null -> stringResource(R.string.meter_reading_wait)
                 else -> stringResource(R.string.ev_value, Exposure.stopsLabel(Exposure.thirds(ev)).removePrefix("+"))
             }
             Text(text + if (held) " · " + stringResource(R.string.held) else "",
-                Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLarge)
+        }
+        Surface(onClick = onSource, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp), shape = BoxShape, color = scrim) {
+            Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (sunny) Icons.Outlined.CameraAlt else Icons.Outlined.WbSunny, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(if (sunny) R.string.source_camera else R.string.source_sunny), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        if (!sunny) {
+            Surface(onClick = onHold, enabled = canHold, modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp), shape = BoxShape,
+                color = if (held) MaterialTheme.colorScheme.primary else scrim,
+                contentColor = if (held) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (held) Icons.Outlined.Lock else Icons.Outlined.LockOpen, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(if (held) R.string.release_reading else R.string.hold_reading), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            if (tap == null) {
+                Text(stringResource(R.string.tap_to_meter_short), Modifier.align(Alignment.BottomStart).padding(8.dp)
+                    .background(scrim, BoxShape).padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
 
+/** Camera or film in use, as a small tappable box. */
 @Composable
-private fun SunnyPicker(selected: Light, onSelect: (Light) -> Unit) {
-    SectionCard(title = stringResource(R.string.sunny_title)) {
-        Hint(stringResource(R.string.sunny_intro))
-        Light.entries.forEach { l ->
-            val on = l == selected
-            Surface(
-                onClick = { onSelect(l) },
-                shape = MaterialTheme.shapes.medium,
-                color = if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerLow,
-                border = if (on) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Text(stringResource(lightName(l)), style = MaterialTheme.typography.bodyLarge)
-                    Hint(stringResource(lightHint(l)))
-                }
+private fun ContextChip(icon: ImageVector, title: String, detail: String, action: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier, shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp).semantics { contentDescription = "$action: $title, $detail" },
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+/** Sunny 16: choose the light from short choices; the hint of the chosen one shows below. */
+@Composable
+private fun SunnyPicker(selected: Light, showPhone: Boolean, onPhone: () -> Unit, onSelect: (Light) -> Unit) {
+    SectionCard(title = stringResource(R.string.sunny_title)) {
+        ChoiceChips(Light.entries.map { stringResource(lightName(it)) }, selected.ordinal) { onSelect(Light.entries[it]) }
+        Hint(stringResource(lightHint(selected)))
+        if (showPhone) TextButton(onClick = onPhone) { Text(stringResource(R.string.source_camera)) }
     }
 }
 
@@ -314,33 +340,7 @@ fun filmKindName(k: FilmKind) = when (k) {
 }
 
 @Composable
-private fun CameraLine(body: String, lens: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(body, style = MaterialTheme.typography.bodyLarge)
-                Hint(lens)
-            }
-            Icon(Icons.Outlined.CameraAlt, stringResource(R.string.camera_change))
-        }
-    }
-}
-
-@Composable
-private fun FilmLine(iso: Int, kind: FilmKind, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.film_line, iso, stringResource(filmKindName(kind))), style = MaterialTheme.typography.bodyLarge)
-                Hint(stringResource(R.string.film_line_hint))
-            }
-            Icon(Icons.Outlined.Tune, stringResource(R.string.change_film))
-        }
-    }
-}
-
-@Composable
-private fun ResultCard(s: Setting, warning: Warning?, kind: FilmKind, ev: Double) {
+private fun ResultCard(s: Setting, warning: Warning?, kind: FilmKind, ev: Double, action: @Composable ColumnScope.() -> Unit) {
     val signal = LocalSignal.current
     SectionCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -367,6 +367,7 @@ private fun ResultCard(s: Setting, warning: Warning?, kind: FilmKind, ev: Double
             ))
         }
         Hint(stringResource(R.string.light_level, Exposure.stopsLabel(Exposure.thirds(ev)).removePrefix("+")))
+        action()
     }
 }
 
@@ -400,7 +401,7 @@ private fun PriorityChips(p: Priority, onSelect: (Priority) -> Unit) {
 private fun StepsCard(s: Setting, body: app.obtura.camera.Body, focal: Double, collapsible: Boolean, onOpenGuide: () -> Unit) {
     SectionCard(title = stringResource(R.string.steps_title)) {
         val lines = mutableListOf<String>()
-        if (collapsible) lines += stringResource(R.string.step_lens_out)
+        lines += stringResource(if (collapsible) R.string.step_lens_out else R.string.step_cap)
         DialSteps.forSpeed(body, s.speed, 1.0 / focal).forEach { st ->
             lines += when (st.kind) {
                 StepKind.FRONT_ON_REST -> stringResource(R.string.step_front_rest, st.mark)
@@ -419,7 +420,7 @@ private fun StepsCard(s: Setting, body: app.obtura.camera.Body, focal: Double, c
         } else {
             stringResource(if (elmar) R.string.step_aperture else R.string.step_aperture_any, Exposure.apertureLabel(s.aperture.value))
         }
-        lines += stringResource(R.string.step_focus)
+        lines += stringResource(if (elmar) R.string.step_focus else R.string.step_focus_any)
         lines.forEachIndexed { i, line ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${i + 1}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,

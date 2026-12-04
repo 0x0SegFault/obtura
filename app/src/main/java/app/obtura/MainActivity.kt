@@ -6,6 +6,9 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import app.obtura.ui.Splash
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
@@ -43,12 +46,16 @@ class MainActivity : FragmentActivity() {
             ObturaTheme {
                 // Gives every screen the theme background and text colour (the tour and lock screens have no Scaffold).
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    AppRoot(
-                        vm = vm,
-                        unlocked = unlocked,
-                        onUnlock = ::authenticate,
-                        canUseLock = ::deviceCanAuthenticate,
-                    )
+                    var splash by rememberSaveable { mutableStateOf(true) }
+                    Box {
+                        AppRoot(
+                            vm = vm,
+                            unlocked = unlocked,
+                            onUnlock = ::authenticate,
+                            canUseLock = ::deviceCanAuthenticate,
+                        )
+                        if (splash) Splash { splash = false }
+                    }
                 }
             }
         }

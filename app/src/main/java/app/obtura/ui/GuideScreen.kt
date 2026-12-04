@@ -35,6 +35,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.obtura.R
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import app.obtura.ui.theme.LocalPrint
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.BorderStroke
 import app.obtura.ui.theme.BoxShape
 import app.obtura.model3d.Part
 
@@ -69,14 +74,19 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
     val body = data.body()
     val iiif = body.guide == app.obtura.camera.Guide.LEICA_IIIF
     var selected by rememberSaveable { mutableStateOf<Part?>(null) }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (iiif) {
             SectionCard(title = stringResource(R.string.g_map_title)) {
                 Hint(stringResource(R.string.g_map3d_intro))
-                Model3dView(selected, stringResource(R.string.g_map_desc), onSelect = { selected = it })
+                val red = body.id == app.obtura.camera.Gear.IIIF_RED.id
+                Model3dView(selected, stringResource(R.string.g_map_desc), onSelect = { selected = it },
+                    marks = if (red) androidx.compose.ui.graphics.Color(0xFFC4211A) else androidx.compose.ui.graphics.Color(0xFF1C1B1A))
+                Hint(stringResource(if (red) R.string.g_dial_red else R.string.g_dial_black))
                 val sel = selected
                 if (sel != null) {
                     val (name, what) = controls[sel.ordinal]
@@ -90,7 +100,7 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
                 controls.forEachIndexed { i, (name, what) ->
                     val part = Part.entries[i]
                     Row(
-                        Modifier.fillMaxWidth().clickable(role = Role.Button) { selected = part }.padding(vertical = 4.dp),
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { selected = part; scope.launch { scroll.animateScrollTo(0) } }.padding(vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text("${i + 1}", style = MaterialTheme.typography.titleSmall,
@@ -103,7 +113,7 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
                     }
                 }
             }
-            cameraTopics.forEach { TopicCard(it) }
+            TopicList(cameraTopics)
             SectionCard(title = stringResource(R.string.g_manual_title), icon = Icons.AutoMirrored.Outlined.MenuBook) {
                 Text(stringResource(R.string.g_manual_text))
                 OutlinedButton(shape = BoxShape, onClick = {
@@ -112,11 +122,11 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
                 Hint(MANUAL_URL)
             }
         } else {
-            SectionCard(title = body.name) {
+            SectionCard(title = body.name.substringBefore(":")) {
                 Text(stringResource(R.string.ga_intro))
                 OutlinedButton(shape = BoxShape, onClick = onCameras) { Text(stringResource(R.string.camera_change)) }
             }
-            generalTopics.forEach { TopicCard(it) }
+            TopicList(generalTopics)
             SectionCard(title = stringResource(R.string.ga_manual_title), icon = Icons.AutoMirrored.Outlined.MenuBook) {
                 Text(stringResource(R.string.ga_manual_text))
                 OutlinedButton(shape = BoxShape, onClick = {
@@ -128,38 +138,67 @@ fun GuideScreen(data: app.obtura.data.AppData, onCameras: () -> Unit) {
     }
 }
 
-/** Expandable card; the body lines are split on new lines and shown as a list. */
+/**
+ * Topics as one compact list, like the index of a booklet: a numbered line per topic.
+ * Tap a line to open it under its title; the others stay closed.
+ */
 @Composable
-fun TopicCard(topic: Topic, startOpen: Boolean = false) {
+fun TopicList(topics: List<Topic>, openFirst: Boolean = false) {
+    val print = LocalPrint.current
+    Surface(
+        shape = BoxShape, color = MaterialTheme.colorScheme.surfaceContainerLowest, border = BorderStroke(2.dp, print.ink),
+        modifier = Modifier.fillMaxWidth().inkShadow(print.shadow).padding(end = 5.dp, bottom = 5.dp),
+    ) {
+        Column {
+            topics.forEachIndexed { i, t ->
+                if (i > 0) HorizontalDivider(color = print.ink.copy(alpha = 0.25f))
+                TopicRow(t, i + 1, startOpen = openFirst && i == 0)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopicRow(topic: Topic, number: Int, startOpen: Boolean) {
     var open by rememberSaveable(topic.title) { mutableStateOf(startOpen) }
-    SectionCard(Modifier.animateContentSize()) {
+    Column(Modifier.animateContentSize()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(role = Role.Button) { open = !open },
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) { open = !open }.padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text(String.format(java.util.Locale.ROOT, "%02d", number), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 30.dp))
             Text(stringResource(topic.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                 stringResource(if (open) R.string.collapse else R.string.expand))
         }
         if (open) {
-            LearnDiagram(topic.title)
-            stringResource(topic.body).split("\n").map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
-                val numbered = Regex("^(\\d+)\\. (.*)").find(line)
-                if (numbered != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(numbered.groupValues[1], style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 20.dp))
-                        Text(numbered.groupValues[2], style = MaterialTheme.typography.bodyMedium)
-                    }
-                } else if (line.startsWith("• ")) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 20.dp))
-                        Text(line.removePrefix("• "), style = MaterialTheme.typography.bodyMedium)
-                    }
-                } else {
-                    Text(line, style = MaterialTheme.typography.bodyMedium)
-                }
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LearnDiagram(topic.title)
+                TopicBody(topic)
             }
+        }
+    }
+}
+
+/** The body lines are split on new lines: numbered steps, bullets, or paragraphs. */
+@Composable
+private fun TopicBody(topic: Topic) {
+    stringResource(topic.body).split("\n").map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
+        val numbered = Regex("^(\\d+)\\. (.*)").find(line)
+        if (numbered != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(numbered.groupValues[1], style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 20.dp))
+                Text(numbered.groupValues[2], style = MaterialTheme.typography.bodyMedium)
+            }
+        } else if (line.startsWith("• ")) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.widthIn(min = 20.dp))
+                Text(line.removePrefix("• "), style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            Text(line, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

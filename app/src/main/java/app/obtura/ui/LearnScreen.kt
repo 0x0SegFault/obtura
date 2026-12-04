@@ -34,7 +34,7 @@ fun LearnScreen() {
     ) {
         Hint(stringResource(R.string.learn_intro))
         Hint(stringResource(R.string.d_drag))
-        learnTopics.forEachIndexed { i, t -> TopicCard(t, startOpen = i == 0) }
+        TopicList(learnTopics, openFirst = true)
         Hint(stringResource(R.string.learn_sources))
     }
 }

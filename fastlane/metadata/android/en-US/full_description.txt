@@ -1,19 +1,18 @@
-Obtura helps you take good photos with a film camera, even if you are new to film photography. Made first for the Leica IIIf, it knows about twenty film cameras, and works with any camera or none.
+Obtura helps you take good photos with a film camera, even if you are new to film photography. It knows about twenty film cameras, and works with any camera, or none.
 
 <b>Light meter</b>
-The IIIf has no light meter. Obtura measures the light with the phone camera. Tap a point to measure only that spot. Obtura gives the speed and the aperture for your film, and the steps to set both shutter dials. No camera? Use the Sunny 16 guide: choose the light, get the same advice.
-
-<b>Learn the camera</b>
-• Where each control is, on a 3D model of the IIIf that you can turn.
-• What every number on the dials and the lens means.
-• Loading, rewinding, flash and care, from the original Leitz instructions.
-• Simple physics with a diagram for each topic: aperture, shutter, ISO, exposure value, metering, focal length, depth of field, the rangefinder.
+Many film cameras have no light meter, or one that no longer works. Obtura measures the light with the phone camera. Tap a point to measure only that spot. Obtura gives the speed and the aperture for your film, and the steps to set them on your camera. No camera permission? Use the Sunny 16 guide: choose the light, get the same advice.
 
 <b>Focus</b>
-Depth of field for the Elmar 50 mm, sharp to infinity, and zone focusing for the street.
+Depth of field for your lens, sharp to infinity, and zone focusing for the street.
 
 <b>Note each frame, then review</b>
-Save the speed, the aperture, a note and a sample photo from the phone for each frame. When the roll is finished, Obtura reminds you. Once the photos are developed, rate each one: Obtura shows a better setting for each photo, gives advice, and can set a meter correction.
+Save the speed, the aperture, a note and a sample photo from the phone for each frame. Add the frames you took without the app later. When the roll is finished, Obtura reminds you. Review it with the lab scans or by hand: rate each photo, and Obtura tells you what to change next time. It pairs the scans with your notes, also when frames are missing or in the wrong order.
+
+<b>Learn</b>
+• Simple physics with moving diagrams: aperture, shutter, ISO, exposure value, metering, focal length, depth of field, the rangefinder.
+• Loading, rewinding, what the numbers mean, and care.
+• For the Leica IIIf: a 3D model you can turn, and the original instructions.
 
 <b>Cameras</b>
 Search about twenty cameras (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zenit, FED, Kiev, Rollei, Yashica, Hasselblad), add your own, share it as a file, or ask for one to be added: anonymously, or with GitHub.
@@ -21,7 +20,7 @@ Search about twenty cameras (Leica, Pentax, Canon, Nikon, Olympus, Minolta, Zeni
 <b>Private</b>
 • No internet permission, no account, no ads, no trackers.
 • The camera is the only permission, used only while the meter is open.
-• Notes and sample photos encrypted on your phone. App lock and encrypted backups.
+• Notes, sample photos and scans encrypted on your phone. App lock and encrypted backups.
 • Works without Google services.
 
 Free software (EUPL 1.2). Made with the help of AI. Leica, Leitz and Elmar are names of their owners; Obtura is not connected to them.

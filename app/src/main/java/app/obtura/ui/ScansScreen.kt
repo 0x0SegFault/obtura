@@ -58,7 +58,7 @@ import kotlinx.coroutines.withContext
  * Tap the frame to change it. Shift and reverse fix the usual errors in one tap.
  */
 @Composable
-fun ScanMatchDialog(vm: MainViewModel, p: MainViewModel.PendingScans, roll: Roll, onDismiss: () -> Unit) {
+fun ScanMatchDialog(vm: MainViewModel, p: MainViewModel.PendingScans, roll: Roll, onSaved: () -> Unit, onDismiss: () -> Unit) {
     val frames = roll.frames.sortedBy { it.number }
     val targets = remember(p) {
         mutableStateListOf<Int>().apply { addAll(p.match.frameForScan.map { i -> i?.let { frames[it].number } ?: NEW_FRAME }) }
@@ -100,7 +100,7 @@ fun ScanMatchDialog(vm: MainViewModel, p: MainViewModel.PendingScans, roll: Roll
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-                    Button(shape = BoxShape, onClick = { vm.applyScans(p, targets.toList()) }, modifier = Modifier.weight(1f)) {
+                    Button(shape = BoxShape, onClick = { vm.applyScans(p, targets.toList()); onSaved() }, modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.scans_save))
                     }
                 }

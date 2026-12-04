@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- More room on screen: three tabs (Shoot, Rolls, Learn) in a slim bar, a one-line header, and an opening animation of the Obtura iris.
+- Shoot: Exposure and Focus side by side. The result and "Note frame" are right under the camera view; Sunny 16 and Hold are on the view. The camera and film are two small boxes.
+- Learn: My camera and Science side by side. Topics are one compact list.
+- Roll review step by step: choose "with the lab scans" or "by hand", then one photo per page with big buttons, then the advice and a contact sheet.
+- The review reminder is a slim banner.
+- General texts: no Leica text unless you choose a Leica. With no camera chosen, Obtura uses "no camera model".
+- Leica IIIf: the flash ring on the 3D model is red or black, as on your version. Tapping a part in the list turns the model into view.
+- New advice when there is no clear pattern in the results.
+
 ## 0.2.0
 
 - Scans from the lab: import the scans of a roll. Obtura pairs each scan with its note, finds missing or extra frames and a reversed order, and compares each scan with the phone photo. You check every pair.

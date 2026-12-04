@@ -18,7 +18,8 @@ data class Vec(val x: Double, val y: Double, val z: Double) {
     }
 }
 
-enum class Material { CHROME, LEATHER, GLASS, BLACK }
+/** [MARK]: the flash synchro ring, red or black depending on the IIIf version. */
+enum class Material { CHROME, LEATHER, GLASS, BLACK, MARK }
 
 /**
  * The controls the user can tap, in the order of the numbers in the camera guide (1 to 11).
@@ -90,7 +91,7 @@ object LeicaModel {
         cylinderY(f, -54.0, 0.0, 10.0, 56.0, 68.0, Material.CHROME, Part.REWIND)
         a += Anchor(Part.REWIND, Vec(-54.0, 68.2, 0.0), Vec(0.0, 1.0, 0.0))
         // 4: top speed dial with the flash synchro ring under it.
-        cylinderY(f, 24.0, 0.0, 10.0, 56.0, 58.0, Material.BLACK, Part.FAST_DIAL)
+        cylinderY(f, 24.0, 0.0, 10.0, 56.0, 58.5, Material.MARK, Part.FAST_DIAL)
         cylinderY(f, 24.0, 0.0, 8.5, 58.0, 63.0, Material.CHROME, Part.FAST_DIAL)
         a += Anchor(Part.FAST_DIAL, Vec(24.0, 63.2, 0.0), Vec(0.0, 1.0, 0.0))
         // 5: A/R lever, on the front edge next to the top dial.

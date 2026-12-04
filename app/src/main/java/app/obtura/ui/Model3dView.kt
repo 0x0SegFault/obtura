@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
  * camera so the part faces you. Drawn with the app's own simple renderer (no 3D library).
  */
 @Composable
-fun Model3dView(selected: Part?, description: String, onSelect: (Part?) -> Unit, modifier: Modifier = Modifier) {
+fun Model3dView(selected: Part?, description: String, onSelect: (Part?) -> Unit, modifier: Modifier = Modifier, marks: Color = Color(0xFF1C1B1A)) {
     val yaw = remember { Animatable(200f) }
     val pitch = remember { Animatable(30f) }
     val scope = rememberCoroutineScope()
@@ -78,7 +78,7 @@ fun Model3dView(selected: Part?, description: String, onSelect: (Part?) -> Unit,
         last[0] = faces
         val edge = Stroke(0.6.dp.toPx())
         for (f in faces) {
-            val base = colour(f.material, dark)
+            val base = if (f.material == Material.MARK) marks else colour(f.material, dark)
             val lit = lerp(Color.Black, base, f.light.toFloat().coerceIn(0f, 1.2f).coerceAtMost(1f))
             val fill = if (selected != null && f.part == selected) lerp(lit, accent, 0.65f) else lit
             val path = Path().apply {
@@ -108,4 +108,5 @@ private fun colour(m: Material, dark: Boolean): Color = when (m) {
     Material.LEATHER -> Color(0xFF2C2926)
     Material.GLASS -> Color(0xFF4F6A7A)
     Material.BLACK -> Color(0xFF1C1B1A)
+    Material.MARK -> Color(0xFF1C1B1A)
 }

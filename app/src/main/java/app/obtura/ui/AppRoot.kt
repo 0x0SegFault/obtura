@@ -58,11 +58,9 @@ import app.obtura.ui.theme.LocalPrint
 import app.obtura.ui.theme.BoxShape
 
 private enum class Tab(val label: Int, val icon: ImageVector) {
-    METER(R.string.tab_meter, Icons.Outlined.WbSunny),
-    FOCUS(R.string.tab_focus, Icons.Outlined.CenterFocusStrong),
-    GUIDE(R.string.tab_guide, Icons.Outlined.MenuBook),
-    LEARN(R.string.tab_learn, Icons.Outlined.School),
+    SHOOT(R.string.tab_shoot, Icons.Outlined.WbSunny),
     ROLLS(R.string.tab_rolls, Icons.Outlined.CameraRoll),
+    LEARN(R.string.tab_learn, Icons.Outlined.School),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,27 +91,31 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
                 return
             }
             var tab by rememberSaveable { mutableIntStateOf(0) }
+            var shootPage by rememberSaveable { mutableIntStateOf(0) }
+            var learnPage by rememberSaveable { mutableIntStateOf(0) }
             var settings by rememberSaveable { mutableStateOf(false) }
             var cameras by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(afterIntroCameras) { if (afterIntroCameras) { cameras = true; afterIntroCameras = false } }
             val overlay = settings || cameras
+            // A roll review is a task of its own: the bottom bar steps aside to give it the room.
+            val reviewing by vm.reviewing.collectAsState()
+            val focused = tab == Tab.ROLLS.ordinal && reviewing != null
             Scaffold(
                 modifier = Modifier.paperGrain(LocalPrint.current.ink.copy(alpha = 0.09f)),
                 snackbarHost = { SnackbarHost(snackbar) },
-                topBar = { if (!overlay) Masthead(data) { settings = true } },
-                containerColor = Color.Transparent,
-                bottomBar = {
+                topBar = {
                     if (!overlay) Column {
-                        HorizontalDivider(thickness = 2.dp, color = LocalPrint.current.ink)
-                        NavigationBar {
-                        Tab.entries.forEachIndexed { i, t ->
-                            NavigationBarItem(
-                                selected = tab == i, onClick = { tab = i },
-                                icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label).uppercase()) },
-                            )
+                        Header { settings = true }
+                        when (Tab.entries[tab]) {
+                            Tab.SHOOT -> SubTabs(listOf(stringResource(R.string.page_exposure), stringResource(R.string.page_focus)), shootPage) { shootPage = it }
+                            Tab.LEARN -> SubTabs(listOf(stringResource(R.string.page_my_camera), stringResource(R.string.page_science)), learnPage) { learnPage = it }
+                            Tab.ROLLS -> Unit
                         }
                     }
-                    }
+                },
+                containerColor = Color.Transparent,
+                bottomBar = {
+                    if (!overlay && !focused) NavBar(Tab.entries.map { NavItem(stringResource(it.label), it.icon) }, tab) { tab = it }
                 },
             ) { pad ->
                 Box(Modifier.padding(pad).fillMaxSize()) {
@@ -123,12 +125,15 @@ fun AppRoot(vm: MainViewModel, unlocked: Boolean, onUnlock: () -> Unit, canUseLo
                         SettingsScreen(vm, data, canUseLock, onIntro = { settings = false; intro = true },
                             onCameras = { cameras = true }) { settings = false }
                     } else when (Tab.entries[tab]) {
-                        Tab.METER -> MeterScreen(vm, data, onOpenRolls = { tab = Tab.ROLLS.ordinal }, onOpenGuide = { tab = Tab.GUIDE.ordinal },
-                            onOpenCameras = { cameras = true }, onReview = { tab = Tab.ROLLS.ordinal })
-                        Tab.FOCUS -> FocusScreen(data)
-                        Tab.GUIDE -> GuideScreen(data) { cameras = true }
-                        Tab.LEARN -> LearnScreen()
+                        Tab.SHOOT -> if (shootPage == 0) {
+                            MeterScreen(vm, data, onOpenRolls = { tab = Tab.ROLLS.ordinal },
+                                onOpenGuide = { tab = Tab.LEARN.ordinal; learnPage = 0 },
+                                onOpenCameras = { cameras = true }, onReview = { tab = Tab.ROLLS.ordinal })
+                        } else {
+                            FocusScreen(data)
+                        }
                         Tab.ROLLS -> RollsScreen(vm, data)
+                        Tab.LEARN -> if (learnPage == 0) GuideScreen(data) { cameras = true } else LearnScreen()
                     }
                 }
             }

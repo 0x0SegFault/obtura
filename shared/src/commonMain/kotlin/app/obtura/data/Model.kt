@@ -12,8 +12,8 @@ enum class Units { METRES, FEET }
 
 @Serializable
 data class Settings(
-    val bodyId: String = "iiif_red",
-    val lensId: String = "elmar_16",
+    val bodyId: String = "any_1000",
+    val lensId: String = "std_50_2",
     val iso: Int = 400,
     val filmKind: FilmKind = FilmKind.COLOR_NEGATIVE,
     val priority: Priority = Priority.BALANCED,

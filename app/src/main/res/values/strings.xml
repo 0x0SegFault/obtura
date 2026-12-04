@@ -14,9 +14,6 @@
     <string name="increase">Increase</string>
     <string name="decrease">Decrease</string>
     <string name="settings">Settings</string>
-    <string name="tab_meter">Meter</string>
-    <string name="tab_focus">Focus</string>
-    <string name="tab_guide">Camera</string>
     <string name="tab_learn">Learn</string>
     <string name="tab_rolls">Rolls</string>
     <string name="unlock_title">Unlock Obtura</string>
@@ -37,11 +34,9 @@
     <string name="held">held</string>
     <string name="hold_reading">Hold</string>
     <string name="release_reading">Release</string>
-    <string name="tap_to_meter">Tap a middle tone (grass, grey wall, a face in the shade) to measure that spot.</string>
     <string name="meter_waiting">Waiting for a light reading. Point the phone at your subject.</string>
     <string name="meter_footer">The phone meter measures reflected light like the meters of the 1950s. Correction: %1$s stop (Settings).</string>
     <string name="sunny_title">What is the light like?</string>
-    <string name="sunny_intro">Look at the shadows on the ground. Choose the line that fits your subject.</string>
     <string name="light_snow">Snow or sand in sun</string>
     <string name="light_snow_hint">Very bright white surfaces. EV 16.</string>
     <string name="light_sun">Bright sun</string>
@@ -64,8 +59,6 @@
     <string name="light_indoor_home_hint">Lamps, evening. EV 6.</string>
     <string name="light_night_street">Dark street at night</string>
     <string name="light_night_street_hint">Street lights only. EV 5.</string>
-    <string name="film_line">Film: ISO %1$d · %2$s</string>
-    <string name="film_line_hint">Tap to change. Use the ISO written on the film box.</string>
     <string name="change_film">Change film</string>
     <string name="film_title">Film in the camera</string>
     <string name="film_iso_hint">ISO is the film speed, written on the box (old name: ASA).</string>
@@ -104,10 +97,7 @@
     <string name="where_are_controls">Where are these controls?</string>
     <string name="same_light_title">Same light, other choices</string>
     <string name="same_light_hint">All these pairs give the film the same light. Tap one to use it.</string>
-    <string name="no_active_roll">Load a roll in Rolls to note your frames with a sample photo.</string>
     <string name="load_roll">Load a new roll</string>
-    <string name="note_frame_hint">Frame %1$d of %2$s: save these settings and a sample photo from the phone.</string>
-    <string name="note_frame">Note frame %1$d</string>
     <string name="msg_frame_saved">Frame saved</string>
     <string name="focus_title">Depth of field</string>
     <string name="focus_intro">The zone in front of and behind the focus point that looks sharp. Change the aperture and the distance to see it move.</string>
@@ -120,7 +110,7 @@
     <string name="zone_title">Zone focusing for the street</string>
     <string name="zone_intro">Set the focus once and shoot without the rangefinder. Good for quick photos of people.</string>
     <string name="zone_line">%1$s, focus at %2$s: sharp from %3$s to %4$s</string>
-    <string name="focus_footer">Values for a %1$d mm lens and a circle of confusion of %2$s mm (0.03 mm for 35 mm film, the value Leitz used; 0.05 mm for 6 × 6). For the Elmar, they agree with the example in the IIIf instructions.</string>
+    <string name="focus_footer">Values for a %1$d mm lens and a circle of confusion of %2$s mm (0.03 mm for 35 mm film, 0.05 mm for 6 × 6).</string>
     <string name="rolls_title">Your rolls</string>
     <string name="rolls_intro">Note each photo: speed, aperture, a note and a sample photo from the phone. When the film comes back from the lab, compare them to learn.</string>
     <string name="roll_line">ISO %1$d · %2$s · loaded %3$s</string>
@@ -186,33 +176,33 @@
     <string name="g_manual_title">The original instructions</string>
     <string name="g_manual_text">The Leitz instructions for the IIIf (in English) are free to read online, scanned by camera collectors. Obtura has no internet access: the link opens your browser.</string>
     <string name="g_manual_open">Open the manual in the browser</string>
-    <string name="learn_intro">Simple physics of photography, with the IIIf as the example.</string>
-    <string name="learn_sources">Sources: the Leitz instructions for the IIIf, the ANSI exposure value table, standard lens optics. The full list is in docs/SOURCES.md in the source code.</string>
+    <string name="learn_intro">Simple physics of photography, for any film camera.</string>
+    <string name="learn_sources">Sources: original camera instructions, the ANSI exposure value table, standard lens optics. The full list is in docs/SOURCES.md in the source code.</string>
     <string name="l_exposure_title">Exposure: the right amount of light</string>
     <string name="l_exposure_body">A photo needs the right amount of light on the film. Three things set it:\n• the shutter speed: how long the light comes in;\n• the aperture: how large the opening is;\n• the film speed (ISO): how much light the film needs.\nPhotographers count light in stops. One stop is double or half the light.\n1/125 at f/8 gives the same light as 1/250 at f/5.6: half the time, double the opening. The photos look different (depth, movement), but the light is the same.</string>
     <string name="l_aperture_title">Aperture and f-numbers</string>
-    <string name="l_aperture_body">The aperture is the opening in the lens. Its f-number is: N = focal length ÷ diameter of the opening.\nWith the 50 mm Elmar: f/3.5 is an opening of 14 mm, f/8 is 6.25 mm, f/16 is 3.1 mm.\nThe light that goes through depends on the area of the opening, so on the diameter squared. That is why the numbers grow by √2 (about 1.4): 4, 5.6, 8, 11, 16, 22. Each step halves the light.\nA bigger number means a smaller opening, less light, and more depth of field.</string>
+    <string name="l_aperture_body">The aperture is the opening in the lens. Its f-number is: N = focal length ÷ diameter of the opening.\nWith a 50 mm lens: f/2 is an opening of 25 mm, f/8 is 6.25 mm, f/16 is 3.1 mm.\nThe light that goes through depends on the area of the opening, so on the diameter squared. That is why the numbers grow by √2 (about 1.4): 4, 5.6, 8, 11, 16, 22. Each step halves the light.\nA bigger number means a smaller opening, less light, and more depth of field.</string>
     <string name="l_shutter_title">The shutter</string>
-    <string name="l_shutter_body">The IIIf has a focal-plane shutter: two cloth curtains just in front of the film.\nAt slow speeds, the first curtain opens the full frame, then the second closes it.\nAt fast speeds, the second curtain starts before the first has finished: a narrow slit crosses the film. Each point of the film gets light for a very short time.\nFast speeds freeze movement. Slow speeds show movement as blur, and your hand shake too.\nRule for hand-held photos: not slower than 1 ÷ focal length. With 50 mm: 1/50 or faster.</string>
+    <string name="l_shutter_body">Most 35 mm cameras have a focal-plane shutter: two curtains just in front of the film. Some cameras (Rollei 35, Canonet, Yashica Mat, Hasselblad) have a leaf shutter in the lens instead.\nAt slow speeds, the first curtain opens the full frame, then the second closes it.\nAt fast speeds, the second curtain starts before the first has finished: a narrow slit crosses the film. Each point of the film gets light for a very short time.\nFast speeds freeze movement. Slow speeds show movement as blur, and your hand shake too.\nRule for hand-held photos: not slower than 1 ÷ focal length. With 50 mm: 1/50 or faster.</string>
     <string name="l_iso_title">Film speed: ISO, ASA, DIN</string>
-    <string name="l_iso_body">ISO (old name: ASA) tells how sensitive the film is. ISO 400 needs half the light of ISO 200: one stop.\nDIN numbers grow by 3 for each stop: 21 DIN is ISO 100, 27 DIN is ISO 400.\nFast film (400 and more): more grain, good in dim light and for fast speeds.\nSlow film (50 to 125): fine grain, needs more light.\nThe reminder on the winding knob does not change anything. It only reminds you which film is in the camera.</string>
+    <string name="l_iso_body">ISO (old name: ASA) tells how sensitive the film is. ISO 400 needs half the light of ISO 200: one stop.\nDIN numbers grow by 3 for each stop: 21 DIN is ISO 100, 27 DIN is ISO 400.\nFast film (400 and more): more grain, good in dim light and for fast speeds.\nSlow film (50 to 125): fine grain, needs more light.\nMany cameras have a film reminder dial. It does not change anything: it only reminds you which film is loaded.</string>
     <string name="l_ev_title">Exposure value (EV) and Sunny 16</string>
     <string name="l_ev_body">An exposure value (EV) is one number for an amount of light: EV = log₂(N² ÷ t).\nf/16 at 1/125 is EV 15. f/8 at 1/125 is EV 13. Each EV is one stop.\nObtura measures the light as EV for ISO 100. Then it finds the pairs of speed and aperture on your camera that give the right light for your film.\nSunny 16 rule: in bright sun, use f/16 at 1/ISO. With ISO 100 film: f/16 at 1/100. Each step darker (haze, clouds, shade) needs one stop more light.</string>
     <string name="l_meter_title">How a light meter thinks</string>
     <string name="l_meter_body">The phone camera adjusts itself so that the image is a middle grey on average. Obtura reads its settings (time, aperture, ISO) and turns them into EV.\nA meter does not know what it sees. Snow looks too bright to it, so it gives too little light and the snow becomes grey. A black dog makes it give too much light.\n• Tap a middle tone to measure only that spot: grass, a grey wall, a face in the shade, the blue sky away from the sun.\n• For snow or a white beach: give 1 to 2 stops more light than measured.\n• Phones differ. On a sunny day, compare with Sunny 16, and set a correction in Settings if needed.</string>
     <string name="l_focal_title">Focal length</string>
-    <string name="l_focal_body">The focal length is the distance from the lens to the film when the lens is focused at infinity. The Elmar has 50 mm.\nOn 35 mm film (24 × 36 mm), 50 mm shows an angle of about 47° on the diagonal. That is close to what you notice with your eyes, so it is called a normal lens.\nLonger lenses (90 mm, 135 mm) show less and make far things bigger. Shorter lenses (35 mm) show more.\nTo focus closer, the lens moves away from the film. The focus lever does that. Thin lens formula: 1/f = 1/d + 1/d′.</string>
+    <string name="l_focal_body">The focal length is the distance from the lens to the film when the lens is focused at infinity.\nOn 35 mm film (24 × 36 mm), 50 mm shows an angle of about 47° on the diagonal. That is close to what you notice with your eyes, so it is called a normal lens. On 6 × 6 film, the normal lens is 80 mm.\nLonger lenses (90 mm, 135 mm) show less and make far things bigger. Shorter lenses (35 mm, 28 mm) show more.\nTo focus closer, the lens moves away from the film. Thin lens formula: 1/f = 1/d + 1/d′.</string>
     <string name="l_dof_title">Depth of field</string>
     <string name="l_dof_body">Only one distance is perfectly sharp. In front of it and behind it, each point becomes a small disc: the circle of confusion. When the disc is smaller than about 0.03 mm on the film, our eyes see it as sharp. That zone is the depth of field.\n• A smaller aperture (bigger number) makes a narrower cone of light, so smaller discs and more depth.\n• Far subjects have more depth. Close subjects have little.\n• About one third of the zone is in front of the focus point, two thirds behind it.\nHyperfocal distance: H = f² ÷ (N × c) + f. Focus at H, and all from H/2 to infinity is sharp. With 50 mm at f/11: H is about 7.6 m, sharp from 3.8 m to infinity.\nThe Focus tab shows the zone for your settings.</string>
     <string name="l_rangefinder_title">How the rangefinder works</string>
-    <string name="l_rangefinder_body">The rangefinder measures distance by triangulation. It has two windows some centimetres apart, and each sees the subject from a slightly different angle.\nA mirror behind one window turns when you turn the focus lever: the lens moves a small lever inside the camera. When the two images overlap exactly, the angle of the mirror matches the distance of the subject, and the lens is focused there.\nThe farther apart the windows, the more accurate the focus. A rangefinder is precise at wide apertures, where depth of field is small.</string>
+    <string name="l_rangefinder_body">A rangefinder camera measures distance by triangulation. It has two windows some centimetres apart, and each sees the subject from a slightly different angle.\nA mirror behind one window turns when you turn the focus ring or lever. When the two images overlap exactly, the angle of the mirror matches the distance of the subject, and the lens is focused there.\nThe farther apart the windows, the more accurate the focus. A rangefinder is precise at wide apertures, where depth of field is small.\nAn SLR (Pentax K1000, Nikon F…) works differently: you see through the lens and focus on a screen until the image is sharp.</string>
     <string name="l_film_title">Film latitude and long exposures</string>
     <string name="l_film_body">Negative film (colour or black and white) accepts 2 to 3 stops too much light, but little too little light. When in doubt, give more light.\nSlide film accepts only about half a stop. Measure with care. When in doubt, give less light.\nAt 1 second and longer, film needs more time than the meter says (reciprocity failure). Read the data sheet of your film.\nKeep film cool and dry. Develop it soon after the roll is finished.</string>
     <string name="l_compare_title">Learn from your negatives</string>
     <string name="l_compare_body">Each time you take a photo, use Note frame on the meter screen. Obtura saves the speed, the aperture, the time and a sample photo from the phone.\nWhen the film comes back from the lab, compare each photo with its note:\n• On the negative: thin (almost clear) means too little light. Very dense (dark) means too much light. On a print or a scan it is the opposite: a dark photo had too little light.\n• Blur on the whole photo: the speed was too slow. Blur only in some areas: check the focus and the depth of field.\n• If all photos are too light or too dark, set a meter correction in Settings.\nThis is the fastest way to learn.</string>
     <string name="intro_page">%1$d / %2$d</string>
     <string name="intro1_title">Obtura: your light meter and guide</string>
-    <string name="intro1_body">Made first for the Leica IIIf, which has no light meter, and for any film camera. Obtura measures the light with the phone camera and tells you which speed and aperture to set, and how to set them on your dials.</string>
+    <string name="intro1_body">For film cameras with no light meter, or with a meter that no longer works. Obtura measures the light with the phone camera and tells you which speed and aperture to set, and how to set them.</string>
     <string name="intro2_title">No camera? Sunny 16</string>
     <string name="intro2_body">Choose the light (sun, clouds, shade, indoors) and Obtura gives the same advice. This works even when the phone camera is not allowed.</string>
     <string name="intro3_title">Note each frame</string>
@@ -318,7 +308,7 @@
     <string name="step_set_speed">Turn the speed dial to %1$s (%2$s).</string>
     <string name="general_guide">General guide for film cameras</string>
     <string name="g_map3d_intro">Drag to turn the camera. Tap a part, or a line in the list, to see where it is.</string>
-    <string name="ga_intro">The detailed guide and the 3D model are for the Leica IIIf. For this camera, here is advice that works for most film cameras.</string>
+    <string name="ga_intro">Advice that works for most film cameras. Want a detailed guide for your camera? Ask for it in Settings.</string>
     <string name="ga_drill_title">Each photo, step by step</string>
     <string name="ga_drill_body">1. Take the lens cap off (on a rangefinder or a viewfinder camera you do not see it).\n2. Wind the film to the next frame.\n3. Set the aperture on the lens ring.\n4. Set the speed on the speed dial.\n5. Frame and focus.\n6. Press the release gently. Do not jerk.\n• Get close: fill the frame with your subject.</string>
     <string name="ga_dials_title">What the numbers mean</string>
@@ -400,13 +390,10 @@
     <string name="body_none">No camera model</string>
     <string name="intro_known">Obtura knows these cameras: %1$s. You can add your own, or ask for one to be added.</string>
     <string name="intro_no_model">No camera model: Obtura uses the usual speeds (1 s to 1/1000) and apertures. All other features work: meter, notes, review, guides and science.</string>
-    <string name="review_reminder_title">Your photos are developed?</string>
-    <string name="review_reminder_text">%1$s is finished. Frames noted: %2$d. When the photos come back from the lab, compare each one with its settings: Obtura tells you what to change.</string>
     <string name="review_start">Review the developed photos</string>
     <string name="review_again">Review again</string>
     <string name="review_skip">Not now</string>
     <string name="review_title">Review the roll</string>
-    <string name="review_intro">Look at each developed photo (print, scan or negative). Tap what you see. Tap again to clear.</string>
     <string name="result_good">Good</string>
     <string name="result_dark">Too dark</string>
     <string name="result_light">Too light</string>
@@ -468,8 +455,6 @@
     <string name="d_viewfinder">viewfinder</string>
     <string name="d_drag">Many drawings move: drag the slider below them, or slide your finger across the drawing.</string>
     <string name="focus_drag">Tap or drag on the bar to set the distance.</string>
-    <string name="dateline_roll">%1$s · %2$d/%3$d</string>
-    <string name="dateline_none">No film loaded</string>
     <string name="msg_frames_added">Frames added</string>
     <string name="msg_scans_unreadable">Obtura could not read these files. Use JPEG or PNG pictures.</string>
     <string name="msg_scans_saved">Scans saved</string>
@@ -492,8 +477,6 @@
     <string name="scans_new_frame">New frame (no note)</string>
     <string name="scans_skip">Not a photo: leave out</string>
     <string name="scans_save">Save the pairs</string>
-    <string name="scans_label_scan">scan</string>
-    <string name="scans_label_phone">phone</string>
     <string name="scans_flags">Obtura sees: %1$s Only a hint: labs correct brightness, and blur can be wanted.</string>
     <string name="scan_flag_dark">very dark.</string>
     <string name="scan_flag_light">very light.</string>
@@ -507,4 +490,39 @@
     <string name="unnoted_text">How many photos did you take without Obtura? They are added after the last frame. Tap one later to add what you remember.</string>
     <string name="unnoted_button">Frames not noted</string>
     <string name="unnoted_hint">Took photos without Obtura? Add them with \"Frames not noted\" so the numbers stay right, then fill in what you remember.</string>
+    <string name="step_focus_any">Focus, frame, then press the release gently.</string>
+    <string name="step_cap">Take the lens cap off.</string>
+    <string name="tab_shoot">Shoot</string>
+    <string name="page_exposure">Exposure</string>
+    <string name="page_focus">Focus</string>
+    <string name="page_my_camera">My camera</string>
+    <string name="page_science">Science</string>
+    <string name="splash_tagline">Light meter and notes for film</string>
+    <string name="load_roll_to_note">Load a roll to note your frames</string>
+    <string name="note_frame_of">Note frame %1$d of %2$d</string>
+    <string name="tap_to_meter_short">Tap a mid-tone to measure it</string>
+    <string name="review_step">Step %1$d</string>
+    <string name="review_choose_title">How do you want to review this roll?</string>
+    <string name="review_with_scans">With the lab scans</string>
+    <string name="review_with_scans_text">You have the photos as files. Obtura pairs them with your notes and checks them, then you rate each photo with its scan.</string>
+    <string name="review_by_hand">By hand</string>
+    <string name="review_by_hand_text">You look at the prints or the negatives, and rate each photo from its note.</string>
+    <string name="review_choose_hint">Both ways end the same: you rate each photo, and Obtura tells you what to change next time. You can add the scans later.</string>
+    <string name="scans_files_hint">From files keeps the lab\'s file names, so the order is surest. From photos shows only pictures already on this phone.</string>
+    <string name="scans_keep">Keep the scans already imported</string>
+    <string name="scans_skip_step">No scans: rate by hand</string>
+    <string name="scans_import_again">Import the scans again</string>
+    <string name="review_photo_of">Photo %1$d of %2$d</string>
+    <string name="review_scan_and_phone">Large: the scan. Small: the phone photo. Tap to enlarge.</string>
+    <string name="review_how_is_it">How is this photo?</string>
+    <string name="previous">Previous</string>
+    <string name="review_see_advice">See the advice</string>
+    <string name="review_sheet">Contact sheet</string>
+    <string name="review_sheet_hint">Tap a frame to change its rating.</string>
+    <string name="review_not_rated">not rated</string>
+    <string name="g_dial_red">Your version: red dial. The flash numbers (0 to 20) on the ring under the top dial are red. The ring is red on the model. The body itself is chrome on both versions.</string>
+    <string name="g_dial_black">Your version: black dial. The flash numbers (0 to 20) on the ring under the top dial are black. The body itself is chrome on both versions.</string>
+    <string name="tip_no_pattern">No clear pattern: some photos are fine, some are not. Look at the change shown under each photo.</string>
+    <string name="review_banner_title">%1$s is finished</string>
+    <string name="review_banner_text">Photos back from the lab? Tap to review them.</string>
 </resources>
