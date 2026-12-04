@@ -99,7 +99,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.biometric:biometric:1.1.0")
     // Light meter and sample photos. CameraX is open source (AndroidX) and needs no Google services.
-    val camerax = "1.6.2"
+    val camerax = "1.7.0"
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
